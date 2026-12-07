@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduMorph English — Hệ Sinh Thái Học Tiếng Anh &amp; Giáo Án Chuẩn Toàn Trình Lớp 1–12 Đến IELTS</title>
+  <title>Ngân Vương Class — Hệ Sinh Thái Học Tiếng Anh &amp; Giáo Án Chuẩn Toàn Trình Lớp 1–12 Đến IELTS</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -39,28 +39,161 @@
       font-family: var(--font-heading);
     }
 
-    .adaptive-card {
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-card);
-      box-shadow: var(--card-shadow);
-      transition: all 0.3s ease;
+    /* Ambient Aurora Mesh & Canvas Layer */
+    #auroraBgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.72;
+      transition: opacity 0.4s ease;
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      opacity: 0.35;
+      will-change: transform, background-color;
+      transition: background-color 0.8s ease;
+      animation: auroraFloat 16s ease-in-out infinite alternate;
+    }
+    .aurora-blob.blob-1 {
+      width: 420px; height: 420px;
+      top: -110px; left: -90px;
+      background-color: var(--primary);
+    }
+    .aurora-blob.blob-2 {
+      width: 380px; height: 380px;
+      top: 28%; right: -120px;
+      background-color: var(--secondary);
+      animation-delay: -5s;
+      animation-duration: 20s;
+    }
+    .aurora-blob.blob-3 {
+      width: 340px; height: 340px;
+      bottom: -100px; left: 25%;
+      background-color: var(--primary-soft);
+      opacity: 0.55;
+      animation-delay: -9s;
+      animation-duration: 18s;
+    }
+    @keyframes auroraFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(34px, 22px, 0) scale(1.08); }
+      100% { transform: translate3d(-24px, 38px, 0) scale(0.95); }
     }
 
+    #ambientFxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Top Scroll & Mastery Ribbon */
+    #topProgressTrack {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+    #topProgressBar {
+      height: 100%;
+      width: 12%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--primary));
+      background-size: 200% 100%;
+      animation: gradientFlow 4s linear infinite;
+      transition: width 0.25s ease-out;
+      border-radius: 0 999px 999px 0;
+    }
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Spotlight & Glassmorphic Elevation Cards */
+    .adaptive-card {
+      position: relative;
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.3s ease;
+    }
+
+    .adaptive-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        480px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+        rgba(255, 255, 255, 0.55),
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .adaptive-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px -10px rgba(15, 23, 42, 0.11), var(--card-shadow);
+    }
+
+    .adaptive-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Tactile Shimmer Primary Buttons */
     .adaptive-btn-primary {
-      background-color: var(--primary);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
       color: #ffffff;
       border-radius: var(--radius-btn);
-      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.18);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, filter 0.2s ease;
+    }
+
+    .adaptive-btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
     }
 
     .adaptive-btn-primary:hover {
-      background-color: var(--primary-hover);
-      transform: translateY(-1px);
+      transform: translateY(-1.5px) scale(1.015);
+      box-shadow: 0 10px 22px -5px rgba(15, 23, 42, 0.24);
+      filter: brightness(1.03);
+    }
+
+    .adaptive-btn-primary:hover::after {
+      left: 145%;
     }
 
     .adaptive-btn-primary:active {
-      transform: translateY(0);
+      transform: translateY(0) scale(0.97);
     }
 
     .adaptive-badge {
@@ -123,29 +256,235 @@
       border-radius: 9999px;
     }
 
-    @keyframes popIn {
-      0% { transform: scale(0.96); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    .flashcard-inner {
+      transition: transform 0.65s cubic-bezier(0.34, 1.4, 0.64, 1);
     }
-    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    .flashcard-face {
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Hero Image Smooth Zoom & Shimmer Frame */
+    .hero-img-zoom {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+    }
+    #heroSection:hover .hero-img-zoom {
+      transform: scale(1.045);
+    }
+
+    /* Brand Logo Pulse Ring */
+    .brand-glow {
+      box-shadow: 0 0 0 4px var(--primary-soft), 0 8px 18px -4px rgba(15, 23, 42, 0.2);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.35s ease, border-radius 0.35s ease;
+    }
+    .brand-glow:hover {
+      transform: rotate(-6deg) scale(1.07);
+    }
+
+    /* Live Speech Equalizer Bars */
+    .voice-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+    .voice-eq span {
+      width: 3px;
+      background-color: currentColor;
+      border-radius: 99px;
+      animation: eqBounce 0.75s ease-in-out infinite alternate;
+    }
+    .voice-eq span:nth-child(1) { height: 40%; animation-delay: 0s; }
+    .voice-eq span:nth-child(2) { height: 95%; animation-delay: 0.15s; }
+    .voice-eq span:nth-child(3) { height: 60%; animation-delay: 0.3s; }
+    .voice-eq span:nth-child(4) { height: 85%; animation-delay: 0.1s; }
+    @keyframes eqBounce {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(1); }
+    }
+
+    /* Staggered Section Reveal & Morph */
+    @keyframes popIn {
+      0% { transform: translateY(10px) scale(0.985); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes levelMorph {
+      0% { opacity: 0.45; transform: translateY(8px) scale(0.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .morph-active {
+      animation: levelMorph 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Reward Counter Bump & Floating +XP/+Star Pill */
+    @keyframes rewardBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .reward-bump {
+      animation: rewardBump 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatUpReward {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.82); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -54px) scale(0.96); }
+    }
+    .floating-reward-pill {
+      position: fixed;
+      z-index: 70;
+      pointer-events: none;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.28);
+      animation: floatUpReward 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animated Skill Progress Fill */
+    @keyframes growBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .skill-bar-fill {
+      transform-origin: left center;
+      animation: growBar 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    body.fx-reduced #auroraBgLayer,
+    body.fx-reduced #ambientFxCanvas {
+      display: none !important;
+    }
+
+    /* === NGÂN VƯƠNG CLASS PRO DESIGN SYSTEM UPGRADES === */
+    body[data-ui-mode="high_school"]::after,
+    body[data-ui-mode="ielts_pro"]::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0.2));
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0.2));
+    }
+
+    /* Tactile 3D Chunky Push-Buttons for Kids (Lingokids / Duolingo ABC inspired) */
+    .kids-3d-btn {
+      position: relative;
+      border-radius: 9999px;
+      font-weight: 800;
+      border: 2px solid rgba(255,255,255,0.55);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18), 0 10px 20px -5px rgba(234, 88, 12, 0.25);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .kids-3d-btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18), 0 14px 24px -5px rgba(234, 88, 12, 0.3);
+    }
+    .kids-3d-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 4px 8px -2px rgba(234, 88, 12, 0.2);
+    }
+
+    .kids-candy-tile {
+      border-radius: 1.25rem;
+      border: 3px solid #fed7aa;
+      background: #ffffff;
+      box-shadow: 0 5px 0 #fdba74, 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-color 0.15s ease;
+    }
+    body[data-ui-mode="primary_upper"] .kids-candy-tile {
+      border-color: #a7f3d0;
+      box-shadow: 0 5px 0 #6ee7b7, 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+    }
+    .kids-candy-tile:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.04);
+    }
+    .kids-candy-tile:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #fdba74;
+    }
+
+    /* Kawaii Mascot Gentle Bobbing */
+    @keyframes mascotBob {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .mascot-bob {
+      animation: mascotBob 3.4s ease-in-out infinite;
+    }
+
+    /* Illustrated Storybook Card Frame for Primary */
+    .storybook-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.4rem;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 25px -6px rgba(15, 23, 42, 0.14), 0 0 0 2px var(--border-color);
+      background: #fff7ed;
+    }
+    .storybook-frame img {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .storybook-frame:hover img {
+      transform: scale(1.06);
+    }
+
+    body[data-ui-mode="primary_early"] .flashcard-inner,
+    body[data-ui-mode="primary_upper"] .flashcard-inner {
+      min-height: 365px;
+    }
+
+    body[data-ui-mode="middle_school"] .adaptive-card,
+    body[data-ui-mode="high_school"] .adaptive-card,
+    body[data-ui-mode="ielts_pro"] .adaptive-card {
+      border-width: 1px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -8px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .brand-title-gradient {
+      background: linear-gradient(135deg, #0f172a 10%, var(--primary) 65%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
   </style>
 </head>
-<body data-ui-mode="primary_early" class="min-h-screen flex flex-col">
+<body data-ui-mode="primary_early" class="min-h-screen flex flex-col relative">
+
+  <!-- Ambient Aurora Background & Stage-Adaptive Particle Canvas -->
+  <div id="auroraBgLayer" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+  <canvas id="ambientFxCanvas" aria-hidden="true"></canvas>
 
   <!-- Top Navigation & Adaptive Status Header -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/95 border-b border-slate-200/80 shadow-sm">
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/88 border-b border-slate-200/80 shadow-sm relative">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div id="brandLogoBox" class="w-11 h-11 flex items-center justify-center text-white font-bold text-xl shadow-md transition-all" style="background-color: var(--primary); border-radius: var(--radius-card);">
-            <span>E</span>
+          <div id="brandLogoBox" class="w-11 h-11 flex items-center justify-center text-white font-black text-base tracking-tighter brand-glow" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-card);">
+            <span>NV</span>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900">EduMorph English</span>
-              <span id="uiModeBadge" class="text-xs font-bold px-2.5 py-0.5 adaptive-badge">Giao diện Tiểu học Làm quen</span>
+              <span class="font-black text-lg sm:text-xl tracking-tight brand-title-gradient">Ngân Vương Class</span>
+              <span id="uiModeBadge" class="text-xs font-bold px-2.5 py-0.5 adaptive-badge">Giao diện Tiểu học Dễ thương</span>
             </div>
-            <p class="text-xs text-slate-500 hidden sm:block">255 Bài học &amp; Giáo án đầy đủ hạng mục (CV 2345 / CV 5512 / CELTA) • Lớp 1–12 Global Success đến IELTS 8.0+</p>
+            <p class="text-xs text-slate-500 hidden sm:block">Hệ sinh thái Tiếng Anh Liên thông 1–12 (Global Success) &amp; Luyện thi IELTS Chuyên sâu • 255 Bài học &amp; Giáo án Chuẩn</p>
           </div>
         </div>
 
@@ -154,6 +493,21 @@
             <span id="rewardIcon">⭐</span>
             <span id="rewardCountText">0 Sao</span>
           </div>
+
+          <div id="liveVoiceIndicator" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold adaptive-badge">
+            <span class="voice-eq"><span></span><span></span><span></span><span></span></span>
+            <span>Đang đọc</span>
+          </div>
+
+          <button id="cmdPaletteBtn" type="button" onclick="openCommandPalette()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200/90 bg-slate-50/90 hover:bg-white text-xs font-semibold text-slate-600 shadow-inner transition" title="Tìm kiếm nhanh bài học hoặc ngữ pháp (Ctrl+K)">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span>Tìm nhanh 255 bài…</span>
+            <kbd class="px-1.5 py-0.5 text-[10px] font-bold bg-white border border-slate-200 rounded text-slate-500">⌘K</kbd>
+          </button>
+
+          <button id="fxToggleBtn" type="button" onclick="toggleVisualFx()" class="p-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-amber-600 transition" title="Bật/Tắt hiệu ứng chuyển động nền">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </button>
 
           <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="p-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition" title="Bật/Tắt hiệu ứng âm thanh">
             <i data-lucide="volume-2" class="w-4 h-4"></i>
@@ -172,6 +526,7 @@
       <!-- Individual 15-Level Strip -->
       <div class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="levelSelectorStrip"></div>
     </div>
+    <div id="topProgressTrack" aria-hidden="true"><div id="topProgressBar"></div></div>
   </header>
 
   <!-- Main Content Container -->
@@ -196,9 +551,13 @@
         </div>
 
         <div class="lg:col-span-5 h-52 sm:h-64 lg:h-full relative overflow-hidden bg-slate-100">
-          <img id="heroIllustration" src="images/anh-1.jpg" alt="Minh họa cấp độ học" class="w-full h-full object-cover max-w-full" />
-          <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+          <img id="heroIllustration" src="assets/hero_primary.jpg" alt="Minh họa cấp độ học" class="w-full h-full object-cover max-w-full hero-img-zoom" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none"></div>
+          <div class="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-md border border-white/15 text-white text-xs px-3.5 py-1.5 rounded-full font-medium flex items-center gap-2 shadow-lg">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
             <span id="heroMascotCaption">Giao diện tối ưu riêng cho lứa tuổi</span>
           </div>
         </div>
@@ -233,6 +592,40 @@
         </button>
       </div>
     </div>
+
+    <!-- KIDS VISUAL STORY ISLANDS & KAWAII OWL MASCOT (Primary Learn Mode: Simple, Adorable, Image-Rich!) -->
+    <section id="kidsVisualIslandBar" class="hidden adaptive-card p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-3xl border-2" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
+        <div class="flex items-center gap-3.5">
+          <img id="kidsMascotAvatar" src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_4589999396799622389.jpg" alt="Cú nhỏ Ngân Vương Class" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-4 border-white shadow-md mascot-bob shrink-0" />
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 text-xs font-extrabold" style="color: var(--primary);">
+              <span>🦉 Cú Nhỏ Ngân Vương Class</span>
+            </div>
+            <div id="kidsMascotSpeech" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 leading-snug">
+              Chào bé yêu! Hôm nay mình cùng khám phá tranh đẹp và gom thật nhiều Sao vàng nhé! ⭐
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleParentUnitDrawer()" class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm flex items-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span id="parentDrawerBtnText">Phụ huynh/GV: Mở bộ lọc 20 bài</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-sm sm:text-base font-black text-slate-800 flex items-center gap-2">
+            <span>🗺️ Chọn Đảo Bài Học Bằng Hình Ảnh</span>
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="stepUnit(-1)" class="px-3 py-1.5 text-xs font-extrabold rounded-full bg-white border-2 border-slate-200 hover:bg-slate-50">◀ Đảo trước</button>
+            <button type="button" onclick="stepUnit(1)" class="px-3 py-1.5 text-xs font-extrabold rounded-full bg-white border-2 border-slate-200 hover:bg-slate-50">Đảo tiếp ▶</button>
+          </div>
+        </div>
+        <div id="kidsIslandCarousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 pt-1"></div>
+      </div>
+    </section>
 
     <!-- SHARED COMPLETE UNIT NAVIGATOR (Shows ALL 14–25 Units of Current Grade with Semester Filter & Search) -->
     <section id="fullUnitNavigatorCard" class="adaptive-card p-4 sm:p-5 space-y-4">
@@ -331,6 +724,9 @@
 
         <!-- HẠNG MỤC III: BẢNG HỒ SƠ NGỮ LIỆU TRỌNG TÂM TOÀN UNIT -->
         <div id="lessonLanguageMatrixBox" class="space-y-3"></div>
+
+        <!-- HẠNG MỤC III-B (CHUYÊN SÂU CẤP LỚN): CHẨN ĐOÁN SƯ PHẠM & MA TRẬN ĐẶC TẢ ĐỀ THI (THCS / THPT QĐ 764 / IELTS IDP-BC) -->
+        <div id="upperGradeExamBlueprintBox" class="space-y-3"></div>
 
         <!-- HẠNG MỤC IV: TIẾN TRÌNH DẠY HỌC CHI TIẾT 4 HOẠT ĐỘNG (Mục tiêu - Nội dung - Sản phẩm - Tổ chức 4 bước) -->
         <div>
@@ -442,6 +838,33 @@
             <span>Trung bình gốc: <strong>6.25</strong> → Làm tròn lên <strong>6.5</strong></span>
             <button type="button" onclick="jumpToRecommendedIeltsTrack()" class="font-bold text-rose-700 hover:underline">Học chặng này →</button>
           </div>
+
+          <!-- Official Raw-Score (40 Qs) & Weighted Writing (T1 + 2xT2)/3 Mini Converter -->
+          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80 space-y-2.5 text-xs">
+            <div class="font-extrabold text-rose-950 flex items-center justify-between">
+              <span>⚡ Quy đổi Số câu đúng (/40) &amp; Trọng số Writing</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-white text-rose-700 border border-rose-200">Task 2 × 2</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="text-[11px] text-slate-600 font-semibold">Nghe đúng (/40 câu):</span>
+                <input id="raw_L_input" type="number" min="0" max="40" value="27" oninput="applyRawToBandSliders()" class="mt-0.5 w-full px-2.5 py-1 rounded border border-slate-300 bg-white font-bold text-slate-900" />
+              </label>
+              <label class="block">
+                <span class="text-[11px] text-slate-600 font-semibold">Đọc Academic (/40 câu):</span>
+                <input id="raw_R_input" type="number" min="0" max="40" value="27" oninput="applyRawToBandSliders()" class="mt-0.5 w-full px-2.5 py-1 rounded border border-slate-300 bg-white font-bold text-slate-900" />
+              </label>
+              <label class="block">
+                <span class="text-[11px] text-slate-600 font-semibold">Writing Task 1 (33%):</span>
+                <input id="raw_WT1_input" type="number" min="1" max="9" step="0.5" value="6.0" oninput="applyRawToBandSliders()" class="mt-0.5 w-full px-2.5 py-1 rounded border border-slate-300 bg-white font-bold text-slate-900" />
+              </label>
+              <label class="block">
+                <span class="text-[11px] text-slate-600 font-semibold">Writing Task 2 (67%):</span>
+                <input id="raw_WT2_input" type="number" min="1" max="9" step="0.5" value="6.5" oninput="applyRawToBandSliders()" class="mt-0.5 w-full px-2.5 py-1 rounded border border-slate-300 bg-white font-bold text-slate-900" />
+              </label>
+            </div>
+            <div id="weightedWritingExplain" class="text-[11px] text-slate-600">Writing = (6.0 + 6.5 × 2) / 3 = 6.33 → Band 6.5</div>
+          </div>
         </div>
       </div>
 
@@ -468,12 +891,26 @@
 
   </main>
 
-  <footer class="border-t border-slate-200/80 bg-white/70 py-4 px-4 sm:px-6 mt-8">
+  <footer class="border-t border-slate-200/80 bg-white/80 backdrop-blur-md py-4 px-4 sm:px-6 mt-8">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-      <span>EduMorph English • Trọn bộ 255 Đơn vị bài học &amp; Kế hoạch bài dạy chuẩn CV 2345 / CV 5512 / CELTA (Lớp 1–12 Global Success &amp; IELTS)</span>
-      <span>Giao diện tự động biến đổi theo 5 nhóm tâm lý lứa tuổi • Hỗ trợ phát âm Web Speech API</span>
+      <span><strong class="text-slate-700">Ngân Vương Class</strong> • Hệ sinh thái 255 Bài học &amp; Kế hoạch bài dạy chuyên sâu (CV 2345 / CV 5512 / QĐ 764 / Cambridge CELTA)</span>
+      <span>Giao diện thích ứng thông minh 5 cấp độ nhận thức • Nhấn <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-[10px] font-bold">Ctrl+K</kbd> để chuyển bài tức thì</span>
     </div>
   </footer>
+
+  <!-- Pro Command Palette Modal (Linear / Raycast Style Quick Search across 255 Units) -->
+  <div id="commandPaletteModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/55 backdrop-blur-sm p-4 pt-16 sm:pt-24" onclick="if(event.target===this) closeCommandPalette()">
+    <div class="bg-white/95 backdrop-blur-xl rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200/90 overflow-hidden animate-pop">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
+        <i data-lucide="search" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        <input id="cmdPaletteInput" type="text" oninput="renderCommandPaletteResults(this.value)"
+          placeholder="Tìm nhanh trong 255 bài của Ngân Vương Class (VD: Phonics, Ecotourism, Passive, T/F/NG, Lớp 8)…"
+          class="flex-1 bg-transparent text-sm sm:text-base font-medium text-slate-900 focus:outline-none" />
+        <button type="button" onclick="closeCommandPalette()" class="px-2 py-1 text-[11px] font-bold rounded bg-slate-100 text-slate-500 hover:bg-slate-200">ESC</button>
+      </div>
+      <div id="cmdPaletteResults" class="max-h-96 overflow-y-auto divide-y divide-slate-100 p-2"></div>
+    </div>
+  </div>
 
   <!-- Placement Diagnostic Modal -->
   <div id="placementModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
@@ -511,7 +948,7 @@
         secondary: '#0284c7', borderColor: '#fed7aa',
         radiusCard: '1.75rem', radiusBtn: '9999px',
         shadow: '0 12px 26px -6px rgba(234, 88, 12, 0.14)',
-        heroImage: "images/anh-1.jpg",
+        heroImage: "assets/hero_primary.jpg",
         mascotCaption: 'Cú nhỏ thông thái • Đủ 16 Units + 4 Fun Time/Reviews',
         defaultDuration: 35,
         learnTabLabel: 'Góc Học Vui & Ghép Chữ'
@@ -525,7 +962,7 @@
         secondary: '#0284c7', borderColor: '#a7f3d0',
         radiusCard: '1.5rem', radiusBtn: '9999px',
         shadow: '0 10px 24px -6px rgba(5, 150, 105, 0.14)',
-        heroImage: "images/anh-1.jpg",
+        heroImage: "assets/hero_primary.jpg",
         mascotCaption: 'Nhà thám hiểm nhí • Đủ 20 Units + 4 Reviews chuẩn Bậc 1',
         defaultDuration: 35,
         learnTabLabel: 'Khám Phá Từ Vựng & Mẫu Câu'
@@ -539,7 +976,7 @@
         secondary: '#0d9488', borderColor: '#c7d2fe',
         radiusCard: '1.15rem', radiusBtn: '0.85rem',
         shadow: '0 10px 25px -5px rgba(79, 70, 229, 0.12)',
-        heroImage: "images/anh-2.jpg",
+        heroImage: "assets/hero_middle.jpg",
         mascotCaption: '4 Chủ điểm THCS • Đủ 12 Units (84 tiết) + 4 Reviews',
         defaultDuration: 45,
         learnTabLabel: 'Nhiệm vụ Ngữ pháp & Giao tiếp'
@@ -553,7 +990,7 @@
         secondary: '#0891b2', borderColor: '#bfdbfe',
         radiusCard: '0.9rem', radiusBtn: '0.65rem',
         shadow: '0 8px 20px -5px rgba(29, 78, 216, 0.1)',
-        heroImage: "images/anh-3.jpg",
+        heroImage: "assets/hero_high.jpg",
         mascotCaption: 'Học thuật Bậc 3 (B1) • Đủ 10 Units (80 tiết) + 4 Reviews',
         defaultDuration: 45,
         learnTabLabel: 'Luyện Collocations & Đọc Điền THPT'
@@ -567,7 +1004,7 @@
         secondary: '#0f172a', borderColor: '#cbd5e1',
         radiusCard: '0.65rem', radiusBtn: '0.5rem',
         shadow: '0 8px 20px -4px rgba(15, 23, 42, 0.09)',
-        heroImage: "images/anh-4.jpg",
+        heroImage: "assets/hero_ielts.jpg",
         mascotCaption: 'Mô phỏng Phòng thi Quốc tế • 36 Chuyên đề 4 Kỹ năng IELTS',
         defaultDuration: 90,
         learnTabLabel: 'Phòng Thi Mô Phỏng 4 Kỹ Năng IELTS'
@@ -645,6 +1082,115 @@
 
     function getUnitKey() {
       return state.currentLevelId + '_u' + state.selectedUnitIndex;
+    }
+
+    // =========================================================================
+    // 3B. GEMINI KAWAII ILLUSTRATION MAPPER FOR PRIMARY KIDS (LỚP 1–5)
+    // =========================================================================
+    const KIDS_ILLUSTRATIONS = {
+      mascot: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_4589999396799622389.jpg",
+      school: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_1046957472146634711.jpg",
+      food: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_16744588469218052492.jpg",
+      animals: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_11061273332464397972.jpg",
+      nature: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_915935165768820811.jpg",
+      hobbies: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_819848376410609069.jpg",
+      jobs_home: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8084663017410307191.jpg",
+      world_trip: "user_uploaded_files/ttl=63d/tool_generated/watermarked_img_2287999079806137795.jpg",
+      alphabet_hero: "assets/hero_primary.jpg"
+    };
+
+    function getKidsIllustration(unitTitle, wordStr) {
+      const hay = ((unitTitle || '') + ' ' + (wordStr || '')).toLowerCase();
+      if (/food|dining|birthday|party|cake|pizza|pasta|popcorn|apple|milk|fish|chip|chicken|kitchen|juice|jelly|jam|canteen|banana|noodle|nut|grocery|yogurt|lemon|mango|eat|drink|healthy/.test(hay)) {
+        return KIDS_ILLUSTRATIONS.food;
+      }
+      if (/zoo|animal|farm|duck|dog|cat|kitten|monkey|mouse|goat|horse|fox|ox|tiger|turtle|zebra|zebu/.test(hay)) {
+        return KIDS_ILLUSTRATIONS.animals;
+      }
+      if (/seaside|sea|sail|sand|countryside|rainbow|river|lake|leaf|weather|season|garden|sky|kite|sun/.test(hay)) {
+        return KIDS_ILLUSTRATIONS.nature;
+      }
+      if (/hobby|hobbies|swim|paint|draw|sing|sport|football|volleyball|skate|break time|camp|outdoor|free-time|music|dance/.test(hay)) {
+        return KIDS_ILLUSTRATIONS.hobbies;
+      }
+      if (/job|doctor|firefighter|farmer|driver|cook|family|father|mother|home|house|bedroom|room|library|wash|routine|week/.test(hay)) {
+        return KIDS_ILLUSTRATIONS.jobs_home;
+      }
+      if (/friend|foreign|australia|america|britain|japan|singapore|bus|truck|van|transport|trip|city|village|place|interest|holiday|tet|special/.test(hay)) {
+        return KIDS_ILLUSTRATIONS.world_trip;
+      }
+      return KIDS_ILLUSTRATIONS.school;
+    }
+
+    state.parentDrawerOpen = false;
+    function toggleParentUnitDrawer() {
+      state.parentDrawerOpen = !state.parentDrawerOpen;
+      playTone('tap');
+      syncNavigatorVisibility();
+    }
+
+    function syncNavigatorVisibility() {
+      const lvl = getCurrentLevel();
+      const isPrimaryLearn = lvl.stageGroup === 'primary' && state.activeWorkspaceTab === 'learn';
+      const kidsBar = document.getElementById('kidsVisualIslandBar');
+      const fullNav = document.getElementById('fullUnitNavigatorCard');
+      const btnTxt = document.getElementById('parentDrawerBtnText');
+
+      if (kidsBar) {
+        kidsBar.classList.toggle('hidden', !isPrimaryLearn);
+      }
+      if (fullNav) {
+        if (state.activeWorkspaceTab === 'roadmap') {
+          fullNav.classList.add('hidden');
+        } else if (isPrimaryLearn && !state.parentDrawerOpen) {
+          fullNav.classList.add('hidden');
+        } else {
+          fullNav.classList.remove('hidden');
+        }
+      }
+      if (btnTxt) {
+        btnTxt.textContent = state.parentDrawerOpen
+          ? 'Ẩn bớt bảng kỹ năng chi tiết'
+          : ('Phụ huynh/GV: Mở bộ lọc ' + lvl.unitsDetailed.length + ' bài');
+      }
+    }
+
+    function renderKidsIslandCarousel() {
+      const lvl = getCurrentLevel();
+      if (lvl.stageGroup !== 'primary') return;
+      const carousel = document.getElementById('kidsIslandCarousel');
+      const speechEl = document.getElementById('kidsMascotSpeech');
+      if (!carousel) return;
+
+      const activeUnit = getCurrentUnit(lvl);
+      if (speechEl) {
+        speechEl.innerHTML = 'Đảo <strong>' + activeUnit.title + '</strong>: Chạm vào tranh để nghe đọc chuẩn và xếp chữ nhận Sao vàng cùng <strong>Ngân Vương Class</strong> nhé! 🌟';
+      }
+
+      carousel.innerHTML = lvl.unitsDetailed.map((u, idx) => {
+        const active = idx === state.selectedUnitIndex;
+        const done = !!state.completedItems[lvl.id + '_u' + idx + '_done'];
+        const thumb = getKidsIllustration(u.title, u.vocab[0] ? u.vocab[0].word : '');
+        return `
+          <button type="button" onclick="selectUnitPill(${idx})"
+            class="shrink-0 w-44 sm:w-48 p-2.5 text-left transition-all border-3 flex flex-col gap-2 ${
+              active
+                ? 'text-white shadow-lg -translate-y-1'
+                : 'bg-white hover:bg-amber-50/50 text-slate-800 border-slate-200 hover:-translate-y-0.5'
+            }"
+            style="border-radius: 1.35rem; border-width: 3px; ${active ? 'background-color: var(--primary); border-color: var(--primary);' : ''}">
+            <div class="relative w-full h-24 rounded-2xl overflow-hidden bg-amber-50 border-2 border-white/80">
+              <img src="${thumb}" alt="${u.title}" class="w-full h-full object-cover" />
+              <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/90 text-slate-900 shadow-sm">${u.code}</span>
+              ${done ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shadow">⭐ Đã học</span>' : ''}
+            </div>
+            <div class="px-0.5">
+              <div class="text-xs font-black leading-snug line-clamp-2">${u.title}</div>
+              <div class="text-[11px] mt-0.5 font-semibold ${active ? 'text-white/90' : 'text-slate-500'}">${u.vocab.map(v => v.emoji).join(' ')} ${u.vocab.length} từ hình</div>
+            </div>
+          </button>
+        `;
+      }).join('');
     }
 
     // Dynamically builds the Primary Scramble Game for ANY word/sentence inside ANY Unit
@@ -764,105 +1310,269 @@
       ];
     }
 
-    // Dynamically generates the Full Official CV 5512 / CV 2345 / CELTA Lesson Plan for ANY Unit & Sub-Lesson!
+    // Deeply Specialized Sub-Lesson Pedagogical Architect for Ngân Vương Class
+    function getSubLessonSpecializedSpec(lvl, unit, sub) {
+      const words = unit.vocab.map(v => v.word).join(', ');
+      const sName = (sub.name || '').toLowerCase();
+      const isPrimary = lvl.stageGroup === 'primary';
+      const isHigh = lvl.stageGroup === 'high';
+      const isIelts = lvl.stageGroup === 'ielts';
+
+      if (isPrimary) {
+        return {
+          ccq: 'GV giơ thẻ tranh và hỏi Concept-Check: "Is it a ' + unit.vocab[0].word + ' or a ' + (unit.vocab[1] ? unit.vocab[1].word : 'ball') + '?" — kiểm tra phản xạ âm ' + unit.phonics + '.',
+          anticipation: 'HS nhỏ tuổi dễ phát âm thiếu âm cuối (ending sounds) hoặc nhầm khẩu hình ' + unit.phonics + ' → GV phóng đại khẩu hình mẫu + dùng nút nghe chậm 0.7x.',
+          differentiation: 'HS Nhanh: Tự nói mở rộng thêm màu sắc/số đếm • HS Cần hỗ trợ: Nhìn tranh ghép từng viên kẹo chữ Phonics cùng bạn.',
+          h2Stage: 'Hoạt động 2: Khám phá Âm & Từ qua Tranh Truyện (Look, Listen & Repeat)',
+          h2Content: 'Giới thiệu tranh tình huống "' + unit.title + '", luyện phát âm chuẩn ' + unit.phonics + ' và nhóm từ hình ảnh: ' + words + '.',
+          h3Stage: 'Hoạt động 3: Thực hành Phản xạ Đôi (Point & Say / Phonics Chant)',
+          h3Content: 'Cặp đôi chỉ tranh hỏi – đáp mẫu câu "' + unit.grammar + '" kết hợp vỗ tay theo nhịp Chant và ghép thẻ chữ.',
+          h4Stage: 'Hoạt động 4: Trò chơi Vận động TPR & Thưởng Sao Vàng (Fun Time)',
+          h4Content: 'Trò chơi đóng vai giao tiếp ngắn trước lớp sử dụng từ khóa ' + words + ' và tổng kết trao Sao Ngân Vương Class.'
+        };
+      }
+
+      if (isIelts) {
+        if (sName.includes('writing') || sName.includes('rewrite')) {
+          return {
+            ccq: 'CCQ Học thuật: "Đã trả lời đủ các vế của đề chưa (TR)? Topic sentence mỗi đoạn có khớp Thesis statement không (CC)? Task 2 đã đạt >= 250 từ (trọng số 67%) chưa?"',
+            anticipation: 'Học viên hay lạm dụng từ nối cơ học (Firstly, Secondly, Moreover đầu mọi câu) hoặc viết câu quá dài dễ sai mệnh đề phân từ → Hướng dẫn dùng Referencing (This trend / Such measures) & Nominalisation.',
+            differentiation: 'Mục tiêu 5.0–6.0: Đảm bảo cấu trúc 4 đoạn PEEL rõ ràng, sạch lỗi chia thì • Mục tiêu 6.5–8.0+: Tích hợp Hedging (tend to, arguably), đảo ngữ (Not only...) & Collocations C1.',
+            h2Stage: 'Hoạt động 2: Giải phẫu Đề bài & Khung Chấm 4 Tiêu Chí IDP/BC (Deconstruction & Modeling)',
+            h2Content: 'Phân tích yêu cầu "' + unit.ieltsWritingPrompt.taskType + '", lập dàn ý 2 đoạn thân bài theo khung PEEL và nâng cấp Collocations (' + words + ').',
+            h3Stage: 'Hoạt động 3: Thực chiến Viết Bấm Giờ & Kiểm soát Trọng số (Timed Drafting)',
+            h3Content: 'Viết bài học thuật hoàn chỉnh tối thiểu ' + unit.ieltsWritingPrompt.minWords + ' từ, kiểm soát mật độ từ nối và đa dạng hóa cấu trúc (' + unit.grammar + ').',
+            h4Stage: 'Hoạt động 4: Chấm Chéo 4×25% (TR • CC • LR • GRA) & Viết Lại Nâng Band (Deep Rewrite)',
+            h4Content: 'Đối chiếu bài viết với Band Descriptors chính thức, khoanh vùng lỗi lặp từ/quy chụp và viết lại 3 câu chủ chốt lên chuẩn Band mục tiêu.'
+          };
+        }
+        if (sName.includes('speaking')) {
+          return {
+            ccq: 'CCQ Speaking: "Bài nói Part 2 đã phủ đủ 4 gợi ý Cue Card trong 2 phút chưa? Ở Part 3 đã mở rộng sang góc độ xã hội (khác với trải nghiệm cá nhân Part 1) chưa?"',
+            anticipation: 'Học viên dễ ngập ngừng tìm từ (um/ah kéo dài làm giảm Fluency) hoặc học thuộc lòng văn mẫu → Luyện kỹ thuật 1-Minute Keyword Note-taking & Discourse Markers tự nhiên.',
+            differentiation: 'Target 5.5: Duy trì độ dài 90–120s không đứt quãng • Target 7.0+: Vận dụng mượt Idiomatic Collocations (' + unit.speakingCue.collocations.join(', ') + ') và ngữ điệu nhấn nhá.',
+            h2Stage: 'Hoạt động 2: Chiến thuật Ghi chú 1 Phút & Hệ thống Idiomatic Lexis (Input & Framing)',
+            h2Content: 'Phân tích Cue Card "' + unit.speakingCue.topic + '", kích hoạt cụm từ ăn điểm (' + unit.speakingCue.collocations.join('; ') + ') và trọng âm ' + unit.phonics + '.',
+            h3Stage: 'Hoạt động 3: Phòng Thi Mô Phỏng 1p Prep – 2p Monologue & Phản biện Part 3',
+            h3Content: 'Thực hành bấm giờ nghiêm ngặt theo cặp (1 người đóng Giám khảo bấm giờ & hỏi xoáy Part 3, 1 người trình bày).',
+            h4Stage: 'Hoạt động 4: Phân tích Bản Ghi Âm 4 Tiêu Chí (FC • LR • GRA • PR)',
+            h4Content: 'Nghe lại lỗi phát âm âm cuối/trọng âm, sửa lỗi chia thì quá khứ khi kể chuyện và ghi sổ Error Log.'
+          };
+        }
+        return {
+          ccq: 'CCQ Reading/Listening: "Từ khóa nào trong câu hỏi đã được Paraphrase trong bài? Đây là thông tin Trái ngược (FALSE/NO) hay Không đủ cơ sở kết luận (NOT GIVEN)?"',
+          anticipation: 'Học viên thường suy diễn bằng kiến thức bên ngoài dẫn đến nhầm lẫn giữa FALSE/NO và NOT GIVEN, hoặc đọc dịch từng từ làm quá mốc 20 phút/Passage.',
+          differentiation: 'Mức Cơ bản: Định vị đúng đoạn chứa thông tin (Scanning) • Mức Nâng cao: Giải thích chính xác bẫy Distractors (từ chỉ mức độ tuyệt đối all, always, solely, exclusively).',
+          h2Stage: 'Hoạt động 2: Giải mã Bẫy Đề Thi & Ma trận Paraphrase (Strategy & Lexical Mapping)',
+          h2Content: 'Xây dựng bảng Keyword Table đối chiếu từ vựng gốc (' + words + ') với cách diễn đạt tương đương trong "' + unit.ieltsReading.passageTitle + '".',
+          h3Stage: 'Hoạt động 3: Luyện Đề Chia Đôi Màn Hình Áp Lực Thời Gian Thật (Timed Simulation)',
+          h3Content: 'Làm bài "' + unit.ieltsReading.passageTitle + '" trong ' + unit.ieltsReading.timeMinutes + ' phút; bắt buộc gạch chân câu dẫn chứng cụ thể cho từng đáp án.',
+          h4Stage: 'Hoạt động 4: Hậu Kiểm Dẫn Chứng & Tổng Hợp Sổ Lỗi Sai (Evidence Audit & Error Log)',
+          h4Content: 'Phân tích sâu từng phương án bẫy, thống kê tỷ lệ đúng quy đổi sang thang Band 9.0 chuẩn IDP/BC.'
+        };
+      }
+
+      if (sName.includes('getting started')) {
+        return {
+          ccq: 'ICQ/CCQ: "Sau khi nghe hội thoại mở đầu, nhân vật chính đang trao đổi về khía cạnh nào của ' + unit.title + '? Câu nào trong hội thoại chứa cấu trúc ' + unit.grammar + '?"',
+          anticipation: 'HS có thể chưa quen cụm từ tự nhiên trong hội thoại → GV hướng dẫn đoán nghĩa qua ngữ cảnh tranh và ngữ điệu nhân vật thay vì dịch từng từ.',
+          differentiation: 'HS Khá-Giỏi: Đóng vai hội thoại không nhìn sách & tóm tắt ý chính bằng 3 câu tiếng Anh • HS Trung bình: Đọc phân vai đúng ngữ điệu & hoàn thành đúng bài T/F.',
+          h2Stage: 'Hoạt động 2: Nghe – Đọc Hội Thoại Ngữ Cảnh Mở Đầu (Context Presentation)',
+          h2Content: 'Giới thiệu bức tranh tổng quan ' + unit.title + ', cho HS nghe audio hội thoại chuẩn SGK 2 lần và khai thác nhanh từ khóa mở đầu (' + words + ').',
+          h3Stage: 'Hoạt động 3: Khai Thác Thông Tin Đọc Hiểu & Collocations (Comprehension & Matching)',
+          h3Content: 'Giải quyết bài tập True/False hoặc điền từ từ hội thoại, nối cụm từ chủ đề "' + (unit.theme || unit.title) + '" với hình ảnh/định nghĩa.',
+          h4Stage: 'Hoạt động 4: Khảo Sát Nhanh Lớp Học & Kích Hoạt Dự Án Unit (Find Someone Who / Project Kick-off)',
+          h4Content: 'HS phỏng vấn nhanh 3 bạn xung quanh về chủ đề bài học và nhận nhiệm vụ chuẩn bị cho tiết Project cuối Unit.'
+        };
+      }
+      if (sName.includes('closer look 1') || sName.includes('language')) {
+        return {
+          ccq: 'CCQ Ngôn ngữ: "Trọng âm / âm tiết trong (' + unit.phonics + ') đặt ở đâu? Khi nào ta dùng công thức (' + unit.grammar + ') và dấu hiệu nhận biết dễ nhầm nhất là gì?"',
+          anticipation: 'HS Việt Nam hay đọc ngang không nhấn trọng âm từ/câu (' + unit.phonics + ') và nhầm lẫn giới từ/dạng từ trong Collocations (' + words + ').',
+          differentiation: 'HS Khá-Giỏi: Viết đoạn ngắn kết nối ít nhất 4 từ mới + cấu trúc ngữ pháp của bài • HS Trung bình: Hoàn thành đúng bảng chia dạng từ/động từ có gợi ý.',
+          h2Stage: 'Hoạt động 2: Hình Thành Hệ Thống Từ Vựng, Ngữ Âm & Quy Nạp Ngữ Pháp (PPP Presentation)',
+          h2Content: 'Dạy từ vựng theo cụm Collocations (' + words + '), luyện khẩu hình/ngữ điệu (' + unit.phonics + ') và dẫn dắt quy nạp cấu trúc "' + unit.grammar + '".',
+          h3Stage: 'Hoạt động 3: Luyện Tập Kiểm Soát Đa Tầng (Controlled Lexical & Grammatical Drills)',
+          h3Content: isHigh
+            ? 'Thực hành bài tập điền khuyết Thông báo/Tờ rơi (6 câu chuẩn cấu trúc Tốt nghiệp THPT QĐ 764) tập trung từ loại, giới từ và "' + unit.grammar + '".'
+            : 'Thực hành nối từ, phân loại âm vào cột và hoàn thành câu/viết lại câu với "' + unit.grammar + '".',
+          h4Stage: 'Hoạt động 4: Trò Chơi Đua Câu Nhanh & Gỡ Bẫy Đề Thi (Sentence Race & Trap Alert)',
+          h4Content: 'Thi đặt câu phản xạ theo nhóm trong 3 phút; GV phân tích các lỗi sai kinh điển thường xuất hiện trong bài kiểm tra định kỳ.'
+        };
+      }
+      if (sName.includes('closer look 2')) {
+        return {
+          ccq: 'CCQ Ngữ pháp Quy nạp: "Hãy chỉ ra sự khác biệt cốt lõi về nghĩa và cấu trúc trong công thức (' + unit.grammar + '). Nếu đổi chủ ngữ/thời gian thì động từ biến đổi thế nào?"',
+          anticipation: 'HS thường nhớ công thức rời rạc nhưng lúng túng khi gặp câu viết lại (Sentence Transformation) trong đề thi HK & tuyển sinh vào lớp 10.',
+          differentiation: 'HS Khá-Giỏi: Giải 4 câu biến đổi cú pháp nâng cao (Vận dụng cao) • HS Trung bình: Hoàn thành 6 câu chia dạng đúng và chọn đáp án trắc nghiệm.',
+          h2Stage: 'Hoạt động 2: Khám Phá Quy Tắc Ngữ Pháp Qua Ngữ Cảnh (Inductive Grammar Discovery)',
+          h2Content: 'Phân tích cặp câu mẫu trong ' + unit.title + ', HS tự rút ra công thức, cách dùng và lưu ý ngoại lệ của "' + unit.grammar + '".',
+          h3Stage: 'Hoạt động 3: Biến Đổi Câu & Hoàn Thành Đoạn Văn Ngữ Cảnh (Guided Grammar Practice)',
+          h3Content: 'Thực hiện chuỗi bài tập từ nhận biết đến thông hiểu: chia động từ, nối mệnh đề và viết lại câu giữ nguyên nghĩa.',
+          h4Stage: 'Hoạt động 4: Giao Tiếp Có Định Hướng Ngữ Pháp (Grammar-in-Action Pairwork)',
+          h4Content: 'Cặp đôi đặt câu hỏi – trả lời thực tế về bản thân/lớp học bắt buộc vận dụng đúng "' + unit.grammar + '".'
+        };
+      }
+      if (sName.includes('reading') || sName.includes('skills 1')) {
+        return {
+          ccq: 'ICQ/CCQ Đọc hiểu: "Bài này đọc lướt tìm ý chính (Skimming) hay quét tìm chi tiết/từ quy chiếu (Scanning)? Đại từ it/they/that trong đoạn 2 thay thế cho danh từ nào?"',
+          anticipation: 'HS hay dừng lại tra mọi từ mới làm đứt mạch đọc → GV huấn luyện kỹ năng đoán nghĩa từ vựng (' + words + ') dựa vào ngữ cảnh câu trước/sau.',
+          differentiation: 'HS Khá-Giỏi: Giải quyết câu suy luận (Inference) & Paraphrasing chuẩn đề THPT 10 câu • HS Trung bình: Xác định đúng câu hỏi thông tin chi tiết & từ đồng nghĩa.',
+          h2Stage: 'Hoạt động 2: Kích Hoạt Trước Khi Đọc & Từ Khóa Học Thuật (Pre-Reading & Lexical Pre-teach)',
+          h2Content: 'Dự đoán nội dung văn bản chủ đề "' + unit.title + '" và mở khóa nhanh 4–5 từ vựng/cụm từ chốt chặn (' + words + ').',
+          h3Stage: 'Hoạt động 3: Đọc Lướt (Skimming) & Đọc Quét Sâu (Scanning Comprehension)',
+          h3Content: unit.skills.reading + (isHigh ? ' (Tích hợp kỹ thuật xử lý dạng câu hỏi Paraphrase, Best Title & Pronoun Reference chuẩn đề THPT mới).' : ' — kết hợp chuyển thông tin vào bảng tóm tắt chuẩn bị cho phần Nói.'),
+          h4Stage: 'Hoạt động 4: Thảo Luận / Tái Tạo Thông Tin Sau Đọc (Post-Reading Speaking Integration)',
+          h4Content: 'Dựa vào sơ đồ ý chính vừa đọc, thực hành nói theo cặp/nhóm: ' + unit.skills.speaking
+        };
+      }
+      if (sName.includes('speaking')) {
+        return {
+          ccq: 'CCQ Giao tiếp: "Bài trình bày đã có đủ Mở – Thân (luận điểm + ví dụ) – Kết và sử dụng các cụm Useful Expressions kết nối ý chưa?"',
+          anticipation: 'HS ngại nói hoặc đọc chép nguyên văn từ giấy nháp → GV quy định chỉ ghi sơ đồ từ khóa (Mind-map tối đa 15 từ) để nói tự nhiên.',
+          differentiation: 'HS Khá-Giỏi: Đặt câu hỏi phản biện trực tiếp cho nhóm thuyết trình • HS Trung bình: Nói trôi chảy dựa trên khung Useful Structures trên bảng.',
+          h2Stage: 'Hoạt động 2: Cung Cấp Cấu Trúc Giao Tiếp & Dàn Ý Mẫu (Pre-Speaking Scaffolding)',
+          h2Content: 'Giới thiệu bộ mẫu câu chức năng, lưu ý ngữ điệu (' + unit.phonics + ') và lập sơ đồ ý tưởng cho chủ đề "' + unit.title + '".',
+          h3Stage: 'Hoạt động 3: Thảo Luận Cặp / Nhóm Đa Chiều (Collaborative Speaking Task)',
+          h3Content: unit.skills.speaking + ' — áp dụng kỹ thuật Think – Pair – Share và đổi cặp luân phiên.',
+          h4Stage: 'Hoạt động 4: Thuyết Trình Trước Lớp & Phản Hồi Tích Cực (Showcase & Delayed Error Correction)',
+          h4Content: 'Đại diện trình bày; GV ghi lại các lỗi phát âm/ngữ pháp tiêu biểu để chữa chung sau khi HS nói xong.'
+        };
+      }
+      if (sName.includes('listening') || sName.includes('skills 2')) {
+        return {
+          ccq: 'ICQ Nghe hiểu: "Trước khi băng chạy, ô trống số (1), (2) cần loại từ gì (Danh từ số ít/nhiều, Động từ hay Con số)? Có giới hạn bao nhiêu từ không?"',
+          anticipation: 'HS dễ mất bình tĩnh khi bỏ lỡ 1 câu kéo theo lỡ cả đoạn sau → Hướng dẫn theo dõi Signposting words (First, However, Moving on to) để bắt nhịp lại ngay.',
+          differentiation: 'HS Khá-Giỏi: Tóm tắt lại nội dung bài nghe & viết đoạn văn mở rộng hoàn chỉnh • HS Trung bình: Nghe bắt đúng từ khóa chính và viết đoạn văn theo khung gợi ý.',
+          h2Stage: 'Hoạt động 2: Phân Tích Từ Khóa & Dự Đoán Trước Khi Nghe (Pre-Listening Prediction)',
+          h2Content: 'Xác định từ loại cần điền, gạch chân từ khóa câu hỏi và ôn nhanh phát âm nối âm của cụm (' + words + ').',
+          h3Stage: 'Hoạt động 3: Nghe Lấy Ý Chính & Nghe Bắt Chi Tiết (While-Listening 2-Pass Strategy)',
+          h3Content: unit.skills.listening + ' — Nghe lần 1 nắm bố cục tổng thể; Nghe lần 2 chốt đáp án và kiểm tra chính tả/số nhiều.',
+          h4Stage: 'Hoạt động 4: Kết Nối Viết Đoạn Văn Ngữ Cảnh (Integrated Writing Production)',
+          h4Content: 'Chuyển hóa ý tưởng từ bài nghe sang kỹ năng Viết: ' + unit.skills.writing
+        };
+      }
+      if (sName.includes('writing')) {
+        return {
+          ccq: 'CCQ Viết học thuật: "Đoạn/Bài viết đã có Topic Sentence mở đoạn, các câu Supporting kèm từ nối logic (Moreover, Therefore, However) và câu Concluding khép ý chưa?"',
+          anticipation: 'HS hay dịch từng chữ từ tiếng Việt sang tiếng Anh (Word-by-word translation) và mắc lỗi câu dính dấu phẩy (Comma splice).',
+          differentiation: 'HS Khá-Giỏi: Vận dụng mệnh đề quan hệ rút gọn/câu phức nâng cao & sắp xếp mạch đoạn chuẩn đề THPT • HS Trung bình: Viết đúng cấu trúc câu đơn/ghép rõ ý.',
+          h2Stage: 'Hoạt động 2: Phân Tích Bài Mẫu & Khung Dàn Ý Chuẩn (Model Analysis & Outlining)',
+          h2Content: 'Mổ xẻ bố cục bài mẫu của ' + unit.title + ', rút ra hệ thống từ nối liên kết đoạn và cấu trúc "' + unit.grammar + '".',
+          h3Stage: 'Hoạt động 3: Viết Nháp Có Kiểm Soát Theo Dàn Ý (Guided & Independent Drafting)',
+          h3Content: unit.skills.writing + ' (kết hợp rèn tư duy sắp xếp trật tự câu trong đoạn văn/lá thư chuẩn đề thi mới).',
+          h4Stage: 'Hoạt động 4: Đổi Bài Chấm Chéo Theo Bảng Kiểm 4 Tiêu Chí (Peer Editing & Polishing)',
+          h4Content: 'HS dùng bút khác màu kiểm tra bài của bạn theo Checklist: Nội dung – Liên kết mạch – Từ vựng (' + words + ') – Ngữ pháp.'
+        };
+      }
+      return {
+        ccq: 'CCQ Tổng hợp & Liên môn: "Kiến thức ngôn ngữ của ' + unit.code + ' được ứng dụng như thế nào để giải quyết tình huống văn hóa/dự án thực tế này?"',
+        anticipation: 'Trong hoạt động nhóm Project/CLIL, một số HS dễ ỷ lại vào nhóm trưởng → GV phân công rõ vai trò (Leader, Designer, Presenter, Fact-checker).',
+        differentiation: 'HS Khá-Giỏi: Đảm nhận thuyết trình chính và trả lời câu hỏi phản biện bằng tiếng Anh • HS Trung bình: Phụ trách giới thiệu nhánh thông tin trực quan trên Poster/Slide.',
+        h2Stage: 'Hoạt động 2: Giao Tiếp Thực Tế / Tích Hợp Văn Hóa Liên Môn CLIL (Everyday English & Culture)',
+        h2Content: 'Thực hành mẫu câu giao tiếp đời thực, mở rộng góc nhìn văn hóa quốc tế – Việt Nam xoay quanh "' + unit.title + '" và hệ thống hóa ngữ liệu.',
+        h3Stage: 'Hoạt động 3: Tổng Ôn Ngữ Liệu & Hoàn Thiện Sản Phẩm Dự Án (Looking Back & Project Prep)',
+        h3Content: 'Rà soát toàn bộ từ vựng (' + words + '), ngữ âm (' + unit.phonics + ') và ngữ pháp (' + unit.grammar + ') trước khi hoàn tất Poster/Slide nhóm.',
+        h4Stage: 'Hoạt động 4: Triển Lãm Dự Án & Đánh Giá Năng Lực Toàn Diện (Project Exhibition & Rubric)',
+        h4Content: 'Các nhóm thuyết trình dự án của ' + unit.code + '; cả lớp bình chọn và đánh giá chéo theo thang điểm 10 của Ngân Vương Class.'
+      };
+    }
+
     function buildFullLessonPlan(lvl, unit, subIdx) {
       const sub = lvl.subLessons[subIdx] || lvl.subLessons[0];
       const vocabSummary = unit.vocab.map(v => v.word + ' ' + v.ipa + ' (' + v.vi + ')').join('; ');
       const isPrimary = lvl.stageGroup === 'primary';
       const isIelts = lvl.stageGroup === 'ielts';
+      const spec = getSubLessonSpecializedSpec(lvl, unit, sub);
 
       const methodTitle = isPrimary
-        ? 'Công văn 2345/BGDĐT-GDTH — Định hướng giao tiếp, Học qua chơi (TPR, Phonics Chant, PPP)'
+        ? 'Công văn 2345/BGDĐT-GDTH — Định hướng giao tiếp, Học qua chơi & Hình ảnh trực quan (TPR, Phonics Chant, PPP)'
         : isIelts
-          ? 'Khung Cambridge CELTA & Diagnostic Test–Teach–Test (Tối ưu 4 tiêu chí chấm thi 25%)'
-          : 'Phụ lục IV Công văn 5512/BGDĐT-GDTrH — Dạy học phát triển phẩm chất, năng lực (PPP & Task-Based Learning)';
+          ? 'Khung Cambridge CELTA & Diagnostic Test–Teach–Test (Chuẩn hóa 4 tiêu chí chấm thi IDP/British Council)'
+          : 'Phụ lục IV Công văn 5512/BGDĐT-GDTrH — Dạy học phát triển phẩm chất, năng lực & Ma trận Đánh giá Mới';
 
       const gvAids = isPrimary
-        ? 'SGK & SGV Global Success ' + lvl.shortName + ', học liệu điện tử hoclieu.vn, bộ thẻ hình Flashcards ' + unit.code + ', file âm thanh Chant/Song, bảng phụ & sticker Sao.'
+        ? 'SGK & SGV Global Success ' + lvl.shortName + ', bộ tranh minh họa Ngân Vương Class cho ' + unit.code + ', học liệu số hoclieu.vn, file âm thanh Chant/Song & bảng Sao.'
         : isIelts
-          ? 'Đề mô phỏng chuẩn Cambridge/IDP cho ' + unit.code + ', bảng đối chiếu Paraphrase/Collocations, đồng hồ đếm ngược, phiếu chấm Rubric 4 tiêu chí (TR/CC/LR/GRA).'
-          : 'SGK & SGV Tiếng Anh ' + lvl.shortName + ' Global Success, kế hoạch bài dạy CV 5512, máy chiếu, audio chuẩn hoclieu.vn, phiếu học tập nhóm (Handouts) & bảng kiểm Rubric.';
+          ? 'Bộ đề mô phỏng chuẩn Cambridge/IDP (' + unit.code + '), ma trận đối chiếu Paraphrase/Collocations, đồng hồ đếm ngược, bảng Band Descriptors 4×25% (TR/CC/LR/GRA).'
+          : 'SGK & SGV Tiếng Anh ' + lvl.shortName + ' Global Success, KHBD chuẩn CV 5512 của Ngân Vương Class, máy chiếu, audio chuẩn, phiếu học tập phân hóa & bảng kiểm Rubric.';
 
       const hsAids = isPrimary
-        ? 'SGK Tiếng Anh ' + lvl.shortName + ', vở tập viết/SBT, bút màu, thẻ chữ cái cá nhân.'
+        ? 'SGK Tiếng Anh ' + lvl.shortName + ', vở tập viết/SBT, bút màu, bộ thẻ chữ Phonics cá nhân.'
         : isIelts
-          ? 'Sổ từ vựng Collocations theo chủ đề, sổ theo dõi lỗi sai (Error Log), bút highlight từ khóa & dàn ý nháp.'
-          : 'SGK & SBT Tiếng Anh ' + lvl.shortName + ', vở ghi ngữ liệu ' + unit.code + ', sản phẩm chuẩn bị nhóm cho phần Project.';
+          ? 'Sổ từ vựng Academic Collocations theo chủ đề, sổ theo dõi lỗi sai (Error Log 4 tiêu chí), bút highlight từ khóa & khung dàn ý PEEL.'
+          : 'SGK & SBT Tiếng Anh ' + lvl.shortName + ', vở ghi hệ thống ngữ liệu ' + unit.code + ', tư liệu nhóm cho dự án Project cuối bài.';
 
       const steps = [
         {
-          pct: 14,
-          stage: 'Hoạt động 1: Mở đầu / Xác định vấn đề — Khởi động (' + sub.id + ' Warm-up & Lead-in)',
-          aim: 'Tạo tâm thế hứng khởi, kích hoạt kiến thức nền và dẫn dắt tự nhiên vào ' + unit.title + ' (' + sub.name + ').',
+          pct: 13,
+          stage: 'Hoạt động 1: Mở đầu / Xác định nhiệm vụ học tập (' + sub.id + ' Warm-up & Lead-in)',
+          aim: 'Kích hoạt kiến thức nền, tạo hứng thú nhận thức và xác định rõ nhiệm vụ trọng tâm của tiết ' + sub.name + '.',
           content: isPrimary
-            ? 'Trò chơi vận động TPR / Vỗ tay theo nhịp Phonics Chant kết nối từ đã học với tranh tình huống ' + unit.title + '.'
+            ? 'Trò chơi nhìn tranh đoán nhanh & vỗ tay theo nhịp Phonics Chant kết nối vào đảo bài học "' + unit.title + '".'
             : isIelts
-              ? 'Bài tập chẩn đoán nhanh (Diagnostic Mini-Quiz) nhận diện bẫy thường gặp và brainstorming từ đồng nghĩa chủ đề ' + unit.theme + '.'
-              : 'Hoạt động Brainstorming / Tình huống gợi mở xoay quanh chủ điểm "' + (unit.theme || unit.title) + '" để học sinh dự đoán nội dung tiết ' + sub.name + '.',
-          product: 'Câu trả lời miệng, sơ đồ từ khóa ban đầu trên bảng và sự sẵn sàng nhập cuộc của học sinh.',
+              ? 'Mini-Diagnostic 3 phút nhận diện bẫy tư duy thường gặp và kích hoạt trường từ vựng học thuật chủ điểm "' + unit.theme + '".'
+              : 'Tình huống gợi mở / Brainstorming có vấn đề xoay quanh "' + (unit.theme || unit.title) + '" dẫn thẳng vào trọng tâm: ' + sub.focus + '.',
+          product: 'Câu trả lời phản xạ ban đầu, sơ đồ từ khóa dẫn nhập trên bảng và tâm thế chủ động của học sinh.',
           org: [
-            'B1 (Chuyển giao nhiệm vụ): GV nêu luật chơi/câu hỏi gợi mở và trình chiếu hình ảnh/ngữ cảnh dẫn nhập của ' + unit.code + '.',
-            'B2 (Thực hiện nhiệm vụ): HS quan sát, suy nghĩ cá nhân hoặc thảo luận cặp nhanh trong 2 phút.',
-            'B3 (Báo cáo, thảo luận): Đại diện 2–3 HS phản hồi nhanh; cả lớp nhận xét, bổ sung.',
-            'B4 (Kết luận, nhận định): GV khen ngợi, chốt từ khóa mở bài và giới thiệu mục tiêu tiết học ' + sub.name + '.'
+            'B1 (Chuyển giao nhiệm vụ): GV nêu rõ luật hoạt động/câu hỏi gợi mở trong 30 giây kèm hình ảnh/ngữ liệu của ' + unit.code + '.',
+            'B2 (Thực hiện nhiệm vụ): HS huy động vốn từ sẵn có, trao đổi nhanh theo cặp (Pair-share) trong 2 phút.',
+            'B3 (Báo cáo, thảo luận): 2–3 đại diện nêu ý kiến nhanh; HS khác bổ sung trực tiếp.',
+            'B4 (Kết luận, nhận định): GV nhận xét ngắn gọn, kết nối sản phẩm khởi động vào mục tiêu tiết dạy ' + sub.name + '.'
           ]
         },
         {
-          pct: 28,
-          stage: 'Hoạt động 2: Hình thành kiến thức mới (Presentation / Pre-Task Input)',
-          aim: 'Giúp học sinh nắm vững hệ thống ngữ liệu cốt lõi của tiết ' + sub.name + ': ' + sub.focus + '.',
-          content: 'Khám phá ngữ âm (' + unit.phonics + '), từ vựng trọng tâm (' + unit.vocab.map(v => v.word).join(', ') + ') và cấu trúc (' + unit.grammar + ').',
-          product: 'Hệ thống ghi chép chuẩn xác trong vở, phát âm đúng chuẩn IPA và nắm rõ công thức/chiến thuật sử dụng.',
+          pct: 27,
+          stage: spec.h2Stage,
+          aim: 'Giúp học sinh chiếm lĩnh ngữ liệu/chiến thuật cốt lõi của tiết ' + sub.name + ' (' + sub.focus + ').',
+          content: spec.h2Content,
+          product: 'Ghi chép hệ thống hóa trong vở, phát âm chuẩn IPA (' + unit.phonics + ') và trả lời chính xác câu hỏi kiểm tra khái niệm (CCQs).',
           org: [
-            'B1 (Chuyển giao): GV giới thiệu ngữ liệu trong ngữ cảnh của ' + unit.title + ', phát âm mẫu và đặt câu hỏi quy nạp quy tắc.',
-            'B2 (Thực hiện): HS nghe – lặp lại (chú ý ' + unit.phonics + '), tự rút ra cấu trúc "' + unit.grammar + '" từ câu ví dụ mẫu.',
-            'B3 (Báo cáo): Cá nhân HS đọc to từ mới, phân tích cấu trúc câu trên bảng; bạn cùng bàn kiểm tra chéo.',
-            'B4 (Kết luận): GV chuẩn hóa phiên âm, nghĩa, lưu ý các lỗi dễ nhầm lẫn và chốt khung kiến thức trên bảng.'
+            'B1 (Chuyển giao nhiệm vụ): GV đặt ngữ liệu vào ngữ cảnh thực của ' + unit.title + ' và nêu câu hỏi dẫn dắt quy nạp.',
+            'B2 (Thực hiện nhiệm vụ): HS quan sát ngữ cảnh, luyện phát âm đồng thanh – cá nhân và tự rút ra quy tắc/chiến thuật.',
+            'B3 (Báo cáo, thảo luận): HS trình bày quy tắc rút ra; GV đặt câu hỏi kiểm tra hiểu sâu — ' + spec.ccq,
+            'B4 (Kết luận, nhận định): GV chốt kiến thức chuẩn lên bảng và cảnh báo sớm lỗi sai thường gặp.'
           ]
         },
         {
-          pct: 33,
-          stage: 'Hoạt động 3: Luyện tập có hướng dẫn (Controlled & Guided Practice / While-Task)',
-          aim: 'Rèn kỹ năng vận dụng chính xác ngữ liệu vào bài tập thực hành của tiết ' + sub.name + ' (' + sub.focus + ').',
-          content: isPrimary
-            ? 'Thực hành Point & Say theo cặp, ghép chữ/xếp câu tương tác và nghe đánh dấu đáp án đúng.'
-            : isIelts
-              ? 'Giải quyết bài tập chuyên đề có bấm giờ (' + unit.ieltsReading.passageTitle + ') kết hợp lập bảng đối chiếu dẫn chứng Paraphrase.'
-              : 'Hoàn thành chuỗi bài tập ngữ cảnh hóa (đọc điền/biến đổi câu/nghe bắt từ khóa) gắn với kỹ năng trọng tâm: ' + sub.focus + '.',
-          product: 'Đáp án bài tập cá nhân/cặp đôi đạt độ chính xác >= 80% kèm giải thích rõ từ khóa/quy tắc.',
+          pct: 35,
+          stage: spec.h3Stage,
+          aim: 'Rèn kỹ năng vận dụng chính xác kiến thức vào nhiệm vụ thực hành trọng tâm của tiết ' + sub.name + '.',
+          content: spec.h3Content,
+          product: 'Lời giải bài tập cá nhân/nhóm đạt độ chính xác >= 80–85% kèm giải thích rõ từ khóa định vị hoặc quy tắc ngữ pháp.',
           org: [
-            'B1 (Chuyển giao): GV nêu rõ yêu cầu từng nhiệm vụ, làm mẫu câu số 1 và quy định thời gian làm bài.',
-            'B2 (Thực hiện): HS làm việc cá nhân trước, sau đó trao đổi theo cặp (Think – Pair – Share) để thống nhất đáp án.',
-            'B3 (Báo cáo): HS trình bày đáp án và chỉ rõ dẫn chứng/công thức áp dụng; các cặp khác nhận xét.',
-            'B4 (Kết luận): GV chữa chi tiết các câu phân hóa, giải thích phương án nhiễu và củng cố chiến thuật làm bài.'
+            'B1 (Chuyển giao nhiệm vụ): GV hướng dẫn rõ tiêu chí hoàn thành, kiểm tra yêu cầu (ICQs), làm mẫu 1 ví dụ và bấm giờ.',
+            'B2 (Thực hiện nhiệm vụ): HS giải quyết độc lập trước rồi thảo luận cặp đôi; GV đi quan sát, hỗ trợ phân hóa (' + spec.differentiation + ').',
+            'B3 (Báo cáo, thảo luận): Đại diện HS công bố đáp án kèm lập luận/dẫn chứng; các nhóm phản biện chéo.',
+            'B4 (Kết luận, nhận định): GV chuẩn hóa đáp án (Answer Key), mổ xẻ phương án nhiễu và khắc phục triệt để lỗi sai.'
           ]
         },
         {
           pct: 25,
-          stage: 'Hoạt động 4: Vận dụng giao tiếp & Mở rộng (Communicative Production / Post-Task)',
-          aim: 'Chuyển hóa kiến thức của ' + unit.title + ' thành sản phẩm Nói/Viết thực tiễn và đánh giá mức độ đạt mục tiêu.',
-          content: 'Thực hiện nhiệm vụ giao tiếp sáng tạo: ' + unit.skills.speaking + ' / ' + unit.skills.writing,
+          stage: spec.h4Stage,
+          aim: 'Chuyển hóa kiến thức đã học thành năng lực giao tiếp/học thuật độc lập và đánh giá mức độ hoàn thành mục tiêu tiết học.',
+          content: spec.h4Content,
           product: isPrimary
-            ? 'Hội thoại đóng vai ngắn 3–4 lượt lời tự tin trước lớp và bài viết đúng chính tả.'
+            ? 'Hội thoại đóng vai tự tin 3–4 câu trước lớp và tích lũy Sao thưởng trên hệ thống Ngân Vương Class.'
             : isIelts
-              ? 'Đoạn/Bài viết học thuật đạt chỉ tiêu số từ, bài nói 2 phút trôi chảy và bản cập nhật sổ Error Log.'
-              : 'Bài thuyết trình nhóm / hội thoại tình huống hoặc đoạn văn hoàn chỉnh được chấm chéo theo bảng kiểm Rubric.',
+              ? 'Sản phẩm Writing/Speaking hoặc bảng phân tích Reading đạt chuẩn tiêu chí Band mục tiêu & sổ Error Log cập nhật.'
+              : 'Sản phẩm Nói/Viết thực tiễn hoặc phần trình bày nhóm được đánh giá minh bạch qua bảng kiểm Rubric.',
           org: [
-            'B1 (Chuyển giao): GV giao nhiệm vụ thực tiễn và công bố 4 tiêu chí đánh giá Rubric trên màn hình.',
-            'B2 (Thực hiện): HS thảo luận nhóm / soạn dàn ý nhanh và thực hành nói – viết sáng tạo.',
-            'B3 (Báo cáo): 2–3 nhóm/cá nhân trình bày sản phẩm; HS dưới lớp chấm điểm theo phiếu Peer-Assessment.',
-            'B4 (Kết luận): GV nhận xét tổng kết tiết dạy, biểu dương tiến bộ và hướng dẫn bài tập về nhà.'
+            'B1 (Chuyển giao nhiệm vụ): GV giao nhiệm vụ vận dụng sáng tạo kèm các tiêu chí Rubric cụ thể trên màn hình.',
+            'B2 (Thực hiện nhiệm vụ): HS lập dàn ý nhanh, hợp tác nhóm/cá nhân hoàn thiện sản phẩm ngôn ngữ.',
+            'B3 (Báo cáo, thảo luận): Trình bày sản phẩm trước lớp; bạn học nhận xét theo kỹ thuật 2 Stars & 1 Wish (2 điểm tốt, 1 góp ý).',
+            'B4 (Kết luận, nhận định): GV tổng kết điểm sáng của tiết học, đánh giá mức độ đạt mục tiêu và giao nhiệm vụ về nhà.'
           ]
         }
       ];
 
       const homework = isPrimary
-        ? 'Ôn lại ' + unit.vocab.length + ' từ vựng (' + unit.vocab.map(v => v.word).join(', ') + ') qua thẻ phát âm; hoàn thành bài tập ' + unit.code + ' trong Sách bài tập và tập nói mẫu câu cùng người thân.'
+        ? 'Ôn lại ' + unit.vocab.length + ' thẻ tranh (' + unit.vocab.map(v => v.word).join(', ') + ') trên Ngân Vương Class; hoàn thành bài tập ' + unit.code + ' trong SBT và nói mẫu câu "' + unit.grammar + '" cùng ba mẹ.'
         : isIelts
-          ? 'Hoàn thiện bài viết lại (Deep Rewrite) cho đề ' + unit.ieltsWritingPrompt.taskType + ' (tối thiểu ' + unit.ieltsWritingPrompt.minWords + ' từ); ghi âm lại bài Speaking Cue Card 2 phút và cập nhật 5 cặp từ Paraphrase vào Error Log.'
-          : 'Ôn thuộc từ vựng & cấu trúc "' + unit.grammar + '"; hoàn thành bài tập ứng dụng ' + unit.code + ' trong Workbook và chuẩn bị ngữ liệu cho tiết học tiếp theo của Unit.';
+          ? 'Hoàn thành bản viết nâng cấp (Deep Rewrite) cho "' + unit.ieltsWritingPrompt.taskType + '" (>=' + unit.ieltsWritingPrompt.minWords + ' từ); thu âm bài nói 2 phút và ghi tối thiểu 5 cặp từ Paraphrase vào Error Log.'
+          : 'Hệ thống hóa từ vựng & cấu trúc "' + unit.grammar + '"; hoàn thành bài tập ' + unit.code + ' trong Workbook và chuẩn bị trước ngữ liệu cho tiết tiếp theo trên Ngân Vương Class.';
 
-      return { methodTitle, gvAids, hsAids, vocabSummary, steps, homework, sub };
+      return { methodTitle, gvAids, hsAids, vocabSummary, steps, homework, sub, spec };
     }
 
     // =========================================================================
@@ -934,6 +1644,18 @@
       } catch (e) {}
     }
 
+    function setVoiceWaveActive(active) {
+      const ind = document.getElementById('liveVoiceIndicator');
+      if (!ind) return;
+      if (active) {
+        ind.classList.remove('hidden');
+        ind.classList.add('inline-flex');
+      } else {
+        ind.classList.add('hidden');
+        ind.classList.remove('inline-flex');
+      }
+    }
+
     function speakEnglish(text, rate) {
       try {
         if (!('speechSynthesis' in window)) {
@@ -944,8 +1666,16 @@
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'en-US';
         utter.rate = rate || 1.0;
+        utter.onstart = () => setVoiceWaveActive(true);
+        utter.onend = () => setVoiceWaveActive(false);
+        utter.onerror = () => setVoiceWaveActive(false);
+        setVoiceWaveActive(true);
+        clearTimeout(window._voiceWaveFallback);
+        window._voiceWaveFallback = setTimeout(() => setVoiceWaveActive(false), Math.max(1600, text.length * 95));
         window.speechSynthesis.speak(utter);
-      } catch (e) {}
+      } catch (e) {
+        setVoiceWaveActive(false);
+      }
     }
 
     function toggleSound() {
@@ -971,6 +1701,19 @@
       }, 2800);
     }
 
+    function spawnFloatingReward(label) {
+      if (state.visualFxEnabled === false) return;
+      const pill = document.createElement('div');
+      pill.className = 'floating-reward-pill';
+      pill.textContent = label;
+      const x = window._lastClickX || Math.round(window.innerWidth * 0.5);
+      const y = window._lastClickY || Math.round(window.innerHeight * 0.45);
+      pill.style.left = Math.min(window.innerWidth - 90, Math.max(90, x)) + 'px';
+      pill.style.top = Math.min(window.innerHeight - 60, Math.max(80, y)) + 'px';
+      document.body.appendChild(pill);
+      setTimeout(() => { if (pill.parentNode) pill.parentNode.removeChild(pill); }, 1300);
+    }
+
     function awardProgress(key, amount) {
       const lvl = getCurrentLevel();
       const isPrimary = lvl.stageGroup === 'primary';
@@ -981,9 +1724,26 @@
         else state.xpEarned += amount * 15;
         saveProgress();
         updateRewardHeader();
+        const badgeBox = document.getElementById('rewardBadgeContainer');
+        if (badgeBox) {
+          badgeBox.classList.remove('reward-bump');
+          void badgeBox.offsetWidth;
+          badgeBox.classList.add('reward-bump');
+        }
+        spawnFloatingReward(
+          isPrimary ? ('+' + amount + ' ⭐ Sao vàng!') :
+          lvl.stageGroup === 'ielts' ? '🎯 Hoàn thành Mục tiêu IELTS!' :
+          ('+' + (amount * 15) + ' ⚡ XP!')
+        );
         renderUnitPills();
-        if (isPrimary && typeof confetti === 'function') {
-          confetti({ particleCount: 40, spread: 55, origin: { y: 0.75 } });
+        if (state.visualFxEnabled !== false && typeof confetti === 'function' && amount >= 2) {
+          const theme = UI_THEMES[lvl.themeKey];
+          confetti({
+            particleCount: isPrimary ? 52 : 34,
+            spread: isPrimary ? 68 : 50,
+            origin: { y: 0.72 },
+            colors: [theme.primary, theme.secondary, '#fbbf24', '#34d399']
+          });
         }
       }
     }
@@ -1080,8 +1840,13 @@
       renderNavigationBars();
       renderHero();
       updateRewardHeader();
+      state.parentDrawerOpen = false;
       renderUnitNavigator();
+      renderKidsIslandCarousel();
+      syncNavigatorVisibility();
       renderActiveWorkspace();
+      triggerStageMorphEffect(target);
+      updateTopProgressBar();
     }
 
     function stepLevel(delta) {
@@ -1100,6 +1865,8 @@
       resetUnitTransientState(lvl);
       playTone('tap');
       renderUnitNavigator();
+      renderKidsIslandCarousel();
+      renderHero();
       renderActiveWorkspace();
     }
 
@@ -1122,10 +1889,7 @@
 
     function switchWorkspaceTab(tabName) {
       state.activeWorkspaceTab = tabName;
-      const navCard = document.getElementById('fullUnitNavigatorCard');
-      if (navCard) {
-        navCard.classList.toggle('hidden', tabName === 'roadmap');
-      }
+      syncNavigatorVisibility();
       ['learn', 'lesson_plan', 'roadmap'].forEach(t => {
         const sec = document.getElementById('workspace_' + t);
         const btn = document.getElementById('tabBtn_' + t);
@@ -1196,17 +1960,52 @@
 
     function renderHero() {
       const lvl = getCurrentLevel();
-      document.getElementById('heroCefrBadge').textContent = lvl.cefr;
-      document.getElementById('heroVolumeBadge').textContent = lvl.volume;
-      document.getElementById('heroTitle').textContent = lvl.title;
-      document.getElementById('heroSubtitle').textContent = lvl.subtitle;
+      const isPrimary = lvl.stageGroup === 'primary';
+      document.getElementById('heroCefrBadge').textContent = isPrimary ? ('🌈 Ngân Vương Class • ' + lvl.shortName + ' Vui Nhộn') : lvl.cefr;
+      document.getElementById('heroVolumeBadge').textContent = isPrimary ? ('⭐ ' + lvl.unitsDetailed.length + ' Đảo Tranh Học Mà Chơi') : lvl.volume;
 
-      document.getElementById('heroPillars').innerHTML = lvl.pillars.map(p => `
-        <div class="p-3 border border-slate-200/80 bg-slate-50/70" style="border-radius: calc(var(--radius-card) * 0.65);">
-          <div class="text-xs font-extrabold text-slate-900">${p.title}</div>
-          <div class="text-xs text-slate-600 mt-0.5 leading-snug">${p.desc}</div>
-        </div>
-      `).join('');
+      const uiTag = document.getElementById('heroUiDesignTag');
+      if (uiTag) {
+        uiTag.classList.toggle('hidden', isPrimary);
+      }
+
+      if (isPrimary) {
+        const u = getCurrentUnit(lvl);
+        document.getElementById('heroTitle').textContent = 'Ngân Vương Class — Bé Vui Học Tiếng Anh ' + lvl.shortName + '!';
+        document.getElementById('heroSubtitle').textContent = 'Khám phá thế giới tiếng Anh qua tranh minh họa dễ thương, nghe phát âm chuẩn và chơi ghép kẹo chữ nhận thật nhiều Sao vàng!';
+        document.getElementById('heroPillars').innerHTML = `
+          <div class="p-3.5 border-2 border-amber-200 bg-amber-50/80 flex items-center gap-3" style="border-radius: 1.25rem;">
+            <span class="text-2xl">🎨</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-slate-900">100% Thẻ Tranh Đáng Yêu</div>
+              <div class="text-xs text-slate-600">Nhìn hình nhớ từ siêu nhanh</div>
+            </div>
+          </div>
+          <div class="p-3.5 border-2 border-sky-200 bg-sky-50/80 flex items-center gap-3" style="border-radius: 1.25rem;">
+            <span class="text-2xl">🐢</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-slate-900">Giọng Đọc Chuẩn &amp; Chậm</div>
+              <div class="text-xs text-slate-600">Nghe rõ từng âm Phonics</div>
+            </div>
+          </div>
+          <div class="p-3.5 border-2 border-emerald-200 bg-emerald-50/80 flex items-center gap-3" style="border-radius: 1.25rem;">
+            <span class="text-2xl">🏆</span>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-slate-900">Đảo Học Tập Hiện Tại</div>
+              <div class="text-xs text-slate-600 font-bold">${u.code} • ${u.vocab.length} tranh từ</div>
+            </div>
+          </div>
+        `;
+      } else {
+        document.getElementById('heroTitle').textContent = lvl.title;
+        document.getElementById('heroSubtitle').textContent = lvl.subtitle;
+        document.getElementById('heroPillars').innerHTML = lvl.pillars.map(p => `
+          <div class="p-3 border border-slate-200/80 bg-slate-50/70" style="border-radius: calc(var(--radius-card) * 0.65);">
+            <div class="text-xs font-extrabold text-slate-900">${p.title}</div>
+            <div class="text-xs text-slate-600 mt-0.5 leading-snug">${p.desc}</div>
+          </div>
+        `).join('');
+      }
     }
 
     // =========================================================================
@@ -1341,36 +2140,116 @@
     function renderFlashcardDeck(lvl, unit) {
       const u = unit || getCurrentUnit(lvl);
       const vocab = u.vocab;
-      const card = vocab[state.flashcardIndex % vocab.length] || vocab[0];
+      const activeIdx = state.flashcardIndex % vocab.length;
+      const card = vocab[activeIdx] || vocab[0];
       const isPrimary = lvl.stageGroup === 'primary';
       const safeWord = card.word.replace(/'/g, "\\'");
       const safeEx = card.ex.replace(/'/g, "\\'");
+
+      if (isPrimary) {
+        const cardImg = getKidsIllustration(u.title, card.word);
+        return `
+          <div class="adaptive-card p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-black text-lg sm:text-xl flex items-center gap-2 text-slate-900">
+                <span>🖼️ Thẻ Tranh Từ Vựng</span>
+              </h3>
+              <span class="text-xs font-black px-3 py-1 adaptive-badge">Hình ${activeIdx + 1} / ${vocab.length}</span>
+            </div>
+
+            <div class="flashcard-perspective cursor-pointer select-none" onclick="flipFlashcard()">
+              <div id="flashcardInner" class="flashcard-inner ${state.flashcardFlipped ? 'is-flipped' : ''}">
+                <div class="flashcard-face p-4" style="background-color: var(--bg-subtle); border: 3px solid var(--border-color);">
+                  <div class="storybook-frame w-full h-44 mb-3">
+                    <img src="${cardImg}" alt="${card.word}" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-2 right-2 w-11 h-11 rounded-2xl bg-white/95 shadow-md flex items-center justify-center text-2xl">${card.emoji}</span>
+                  </div>
+                  <div class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 text-center">${card.word}</div>
+                  <div class="mt-1 text-sm font-bold text-slate-600">${card.vi}</div>
+                  <div class="mt-2 text-xs font-bold px-3 py-1 rounded-full bg-white/85 text-slate-600 flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span>Chạm vào thẻ để xem câu mẫu nhé!</span>
+                  </div>
+                </div>
+
+                <div class="flashcard-face flashcard-back bg-white p-5" style="border: 3px solid var(--primary);">
+                  <div class="text-5xl mb-2">${card.emoji}</div>
+                  <div class="text-2xl sm:text-3xl font-black text-center" style="color: var(--primary);">${card.word} = ${card.vi}</div>
+                  <div class="text-xs font-mono text-slate-500 mt-0.5">${card.ipa}</div>
+                  <div class="mt-3 p-3.5 rounded-2xl bg-amber-50/80 border-2 border-amber-200 text-center w-full">
+                    <div class="text-xs text-amber-800 font-extrabold">🗣️ Bé tập nói cả câu:</div>
+                    <div class="text-base sm:text-lg font-black text-slate-900 mt-1">"${card.ex}"</div>
+                  </div>
+                  <div class="mt-3 text-xs font-bold text-slate-400">Chạm lần nữa để quay lại tranh</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button type="button" onclick="speakEnglish('${safeWord}. ${safeEx}', 0.98)"
+                class="kids-3d-btn py-3 px-4 text-sm sm:text-base text-white flex items-center justify-center gap-2"
+                style="background-color: var(--primary);">
+                <span>🔊 Nghe đọc</span>
+              </button>
+              <button type="button" onclick="speakEnglish('${safeWord}', 0.68)"
+                class="kids-3d-btn py-3 px-4 text-sm sm:text-base bg-amber-400 text-slate-950 flex items-center justify-center gap-2">
+                <span>🐢 Đọc chậm</span>
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                ${vocab.map((vItem, idx) => {
+                  const thumb = getKidsIllustration(u.title, vItem.word);
+                  const isSel = idx === activeIdx;
+                  return `
+                    <button type="button" onclick="jumpFlashcard(${idx})"
+                      class="p-1.5 rounded-2xl border-2 text-center transition-all ${isSel ? 'scale-105 shadow-md bg-amber-50' : 'bg-white border-slate-200 hover:bg-slate-50'}"
+                      style="${isSel ? 'border-color: var(--primary);' : ''}">
+                      <div class="w-full h-11 rounded-xl overflow-hidden mb-1 relative">
+                        <img src="${thumb}" alt="${vItem.word}" class="w-full h-full object-cover" />
+                        <span class="absolute inset-0 bg-slate-900/10 flex items-center justify-center text-lg drop-shadow">${vItem.emoji}</span>
+                      </div>
+                      <div class="text-xs font-black text-slate-800 truncate">${vItem.word}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button type="button" onclick="stepFlashcard(-1)" class="px-3.5 py-1.5 text-xs font-extrabold rounded-full border-2 border-slate-200 hover:bg-slate-50 text-slate-700">◀ Hình trước</button>
+              <button type="button" onclick="stepFlashcard(1)" class="px-3.5 py-1.5 text-xs font-extrabold rounded-full border-2 border-slate-200 hover:bg-slate-50 text-slate-700">Hình tiếp ▶</button>
+            </div>
+          </div>
+        `;
+      }
 
       return `
         <div class="adaptive-card p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-extrabold text-base sm:text-lg">
-              <span>${isPrimary ? '🎈 Thẻ Từ Vựng ' + u.code : '📘 Từ Vựng & Collocations ' + u.code}</span>
+              <span>📘 Hệ thống Từ vựng &amp; Collocations ${u.code}</span>
             </h3>
-            <span class="text-xs font-bold px-2.5 py-1 adaptive-badge">Thẻ ${(state.flashcardIndex % vocab.length) + 1} / ${vocab.length}</span>
+            <span class="text-xs font-bold px-2.5 py-1 adaptive-badge">Thẻ ${activeIdx + 1} / ${vocab.length}</span>
           </div>
 
           <div class="flashcard-perspective cursor-pointer select-none" onclick="flipFlashcard()">
             <div id="flashcardInner" class="flashcard-inner ${state.flashcardFlipped ? 'is-flipped' : ''}">
-              <div class="flashcard-face border-2" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
-                <div class="${isPrimary ? 'text-6xl mb-3' : 'text-4xl mb-2'}">${card.emoji}</div>
-                <div class="${isPrimary ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} font-black tracking-tight text-slate-900 text-center">${card.word}</div>
+              <div class="flashcard-face border" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
+                <div class="text-4xl mb-2">${card.emoji}</div>
+                <div class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 text-center">${card.word}</div>
                 <div class="mt-1.5 text-sm font-mono text-slate-600">${card.ipa} <span class="italic text-xs">(${card.pos})</span></div>
                 <div class="mt-4 text-xs font-semibold text-slate-500 flex items-center gap-1">
                   <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-                  <span>Chạm để xem nghĩa &amp; câu ví dụ trong bài</span>
+                  <span>Chạm để xem nghĩa &amp; ngữ cảnh SGK</span>
                 </div>
               </div>
               <div class="flashcard-face flashcard-back bg-white border-2" style="border-color: var(--primary);">
                 <span class="text-xs font-bold uppercase tracking-wider adaptive-badge px-2.5 py-0.5">${u.title}</span>
                 <div class="mt-2 text-xl sm:text-2xl font-extrabold text-center" style="color: var(--primary);">${card.vi}</div>
                 <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-center w-full">
-                  <div class="text-xs text-slate-400 font-semibold uppercase">Câu mẫu chuẩn SGK</div>
+                  <div class="text-xs text-slate-400 font-semibold uppercase">Ngữ cảnh chuẩn trong bài</div>
                   <div class="text-sm font-semibold text-slate-800 mt-1">"${card.ex}"</div>
                 </div>
               </div>
@@ -1380,28 +2259,21 @@
           <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
             <button type="button" onclick="speakEnglish('${safeWord}', 1.0)" class="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold adaptive-btn-primary shadow-sm">
               <i data-lucide="volume-2" class="w-4 h-4"></i>
-              <span>Nghe chuẩn (1.0x)</span>
+              <span>Nghe từ (1.0x)</span>
             </button>
-            ${isPrimary ? `
-              <button type="button" onclick="speakEnglish('${safeWord}', 0.7)" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-full transition">
-                <span>🐢 Nghe chậm rõ âm (0.7x)</span>
-              </button>
-            ` : `
-              <button type="button" onclick="speakEnglish('${safeEx}', 0.95)" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl transition">
-                <i data-lucide="play-circle" class="w-4 h-4"></i>
-                <span>Nghe cả câu ví dụ</span>
-              </button>
-            `}
+            <button type="button" onclick="speakEnglish('${safeEx}', 0.95)" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl transition">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              <span>Nghe cả câu ví dụ</span>
+            </button>
           </div>
 
-          <!-- Complete Word List Quick Table inside Card -->
           <div class="pt-2 border-t border-slate-100 space-y-1.5">
-            <div class="text-xs font-bold text-slate-500">Danh sách từ khóa thuộc ${u.code} (chạm để chuyển nhanh):</div>
+            <div class="text-xs font-bold text-slate-500">Từ khóa thuộc ${u.code} (chạm để chuyển nhanh):</div>
             <div class="flex flex-wrap gap-1.5">
               ${vocab.map((vItem, idx) => `
                 <button type="button" onclick="jumpFlashcard(${idx})"
-                  class="px-2.5 py-1 text-xs font-semibold border transition ${idx === (state.flashcardIndex % vocab.length) ? 'text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}"
-                  style="border-radius: var(--radius-btn); ${idx === (state.flashcardIndex % vocab.length) ? 'background-color: var(--primary);' : ''}">
+                  class="px-2.5 py-1 text-xs font-semibold border transition ${idx === activeIdx ? 'text-white border-transparent' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}"
+                  style="border-radius: var(--radius-btn); ${idx === activeIdx ? 'background-color: var(--primary);' : ''}">
                   ${vItem.emoji} ${vItem.word}
                 </button>
               `).join('')}
@@ -1450,56 +2322,60 @@
       return renderHighSchoolAcademic(lvl, u);
     }
 
-    // 7A. PRIMARY UI (Grades 1–5): Unit-Specific Word/Sentence Scramble + Unit Quiz
+    // 7A. PRIMARY UI (Grades 1–5): Cute Illustrated Scene Word/Sentence Candy-Tile Builder + Visual Quiz
     function renderPrimaryPlayground(lvl, unit) {
       const game = buildPrimaryGameForUnit(lvl, unit, state.builderWordIndex);
       const builtTokens = state.builderChosenIndices.map(i => game.pieces[i]);
       const builtString = game.mode === 'letters' ? builtTokens.join('') : builtTokens.join(' ');
       const isComplete = state.builderChosenIndices.length === game.pieces.length;
       const isCorrect = isComplete && builtString === game.target;
+      const gameImg = getKidsIllustration(unit.title, game.speakText);
+      const safeSpeak = game.speakText.replace(/'/g, "\\'");
 
       return `
-        <div class="adaptive-card p-5 space-y-4">
+        <div class="adaptive-card p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-extrabold text-base sm:text-lg">
-              <span>🧩 ${game.mode === 'letters' ? 'Trò Chơi Ghép Chữ Phonics' : 'Sắp Xếp Mẫu Câu Giao Tiếp'} (${(state.builderWordIndex % unit.vocab.length) + 1}/${unit.vocab.length})</span>
+            <h3 class="font-black text-lg sm:text-xl flex items-center gap-2 text-slate-900">
+              <span>🍬 ${game.mode === 'letters' ? 'Ghép Kẹo Chữ Cái' : 'Xếp Tàu Mẫu Câu Vui'}</span>
             </h3>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="nextBuilderChallenge()" class="text-xs font-bold px-3 py-1 adaptive-badge hover:opacity-90">Đổi câu khác trong bài ↻</button>
-              <button type="button" onclick="resetBuilderGame()" class="text-xs font-bold px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-700">Xếp lại</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="nextBuilderChallenge()" class="text-xs font-extrabold px-3.5 py-1.5 adaptive-badge hover:opacity-90">Hình khác ↻</button>
+              <button type="button" onclick="resetBuilderGame()" class="text-xs font-extrabold px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-700">Xếp lại</button>
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl flex items-center gap-3.5" style="background-color: var(--bg-subtle);">
-            <div class="text-4xl shrink-0">${game.emoji}</div>
-            <div>
-              <div class="text-sm sm:text-base font-bold text-slate-900">${game.promptVi}</div>
-              <div class="text-xs text-slate-600 mt-0.5">💡 ${game.hint}</div>
+          <div class="p-3.5 rounded-3xl flex flex-col sm:flex-row items-center gap-4 border-2" style="background-color: var(--bg-subtle); border-color: var(--border-color);">
+            <div class="relative w-full sm:w-36 h-28 rounded-2xl overflow-hidden border-2 border-white shadow-md shrink-0 bg-white">
+              <img src="${gameImg}" alt="${game.speakText}" class="w-full h-full object-cover" />
+              <span class="absolute bottom-1.5 right-1.5 w-9 h-9 rounded-xl bg-white/95 shadow flex items-center justify-center text-xl">${game.emoji}</span>
+            </div>
+            <div class="flex-1 text-center sm:text-left space-y-1.5">
+              <div class="text-base sm:text-lg font-black text-slate-900 leading-snug">${game.promptVi}</div>
+              <button type="button" onclick="speakEnglish('${safeSpeak}', 0.82)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-xs font-extrabold shadow-sm border border-slate-200 hover:bg-amber-50" style="color: var(--primary);">
+                <span>🔊 Nghe gợi ý phát âm</span>
+              </button>
             </div>
           </div>
 
-          <div class="min-h-[60px] p-3 rounded-2xl border-2 border-dashed flex flex-wrap items-center justify-center gap-2 bg-slate-50/70" style="border-color: var(--primary);">
+          <div class="min-h-[68px] p-3.5 rounded-3xl border-dashed flex flex-wrap items-center justify-center gap-2.5 bg-white/90" style="border-color: var(--primary); border-width: 3px;">
             ${builtTokens.length === 0
-              ? '<span class="text-xs sm:text-sm text-slate-400 font-medium">Chạm vào các mảnh ghép bên dưới để xếp vào đây nhé!</span>'
+              ? '<span class="text-sm text-slate-400 font-bold">👆 Bé chạm vào các viên kẹo chữ bên dưới nhé!</span>'
               : builtTokens.map((tok, pos) => `
-                  <button type="button" onclick="removeBuilderPiece(${pos})" class="px-3.5 py-2 text-base font-extrabold text-white shadow-sm transform hover:scale-105 transition" style="background-color: var(--primary); border-radius: var(--radius-btn);">
+                  <button type="button" onclick="removeBuilderPiece(${pos})" class="kids-3d-btn px-4 py-2 text-lg font-black text-white" style="background-color: var(--primary);">
                     ${tok}
                   </button>
                 `).join('')
             }
           </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
             ${game.pieces.map((piece, idx) => {
               const used = state.builderChosenIndices.includes(idx);
               return `
                 <button type="button" ${used ? 'disabled' : ''} onclick="pickBuilderPiece(${idx})"
-                  class="px-4 py-2.5 text-base font-extrabold border-2 transition ${
-                    used
-                      ? 'opacity-30 bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
-                      : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800 shadow-sm hover:-translate-y-0.5'
-                  }"
-                  style="border-radius: var(--radius-btn);">
+                  class="kids-candy-tile px-4 py-2.5 text-lg font-black ${
+                    used ? 'opacity-25 cursor-not-allowed scale-95' : 'text-slate-900'
+                  }">
                   ${piece}
                 </button>
               `;
@@ -1507,14 +2383,14 @@
           </div>
 
           ${isComplete ? `
-            <div class="p-3.5 rounded-2xl text-sm font-bold flex flex-wrap items-center justify-between gap-2 ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-rose-50 text-rose-800 border border-rose-300'}">
-              <span>${isCorrect ? '🎉 Xuất sắc! Bé đã ghép đúng từ/câu của ' + unit.code + ' (+2 Sao)!' : '🙈 Chưa khớp thứ tự rồi, bé bấm vào thẻ chữ hoặc nút "Xếp lại" để thử lại nhé!'}</span>
-              ${isCorrect ? `<button type="button" onclick="nextBuilderChallenge()" class="px-3 py-1 bg-emerald-600 text-white rounded-full text-xs">Câu tiếp theo →</button>` : ''}
+            <div class="p-4 rounded-3xl text-sm sm:text-base font-black flex flex-wrap items-center justify-between gap-2 animate-pop ${isCorrect ? 'bg-emerald-100 text-emerald-900 border-2 border-emerald-400' : 'bg-rose-100 text-rose-900 border-2 border-rose-300'}">
+              <span>${isCorrect ? '🎉 Giỏi quá! Bé nhận được +2 Sao vàng của Ngân Vương Class!' : '🙈 Ôi gần đúng rồi! Bé chạm vào chữ để xếp lại nhé!'}</span>
+              ${isCorrect ? `<button type="button" onclick="nextBuilderChallenge()" class="kids-3d-btn px-4 py-1.5 bg-emerald-600 text-white text-xs sm:text-sm">Thử thách tiếp ▶</button>` : ''}
             </div>
           ` : ''}
         </div>
 
-        ${renderQuizBlock(lvl, '🌟 Bài Tập Trắc Nghiệm Trọng Tâm — ' + unit.title)}
+        ${renderQuizBlock(lvl, '🌟 Đố Vui Nhận Sao Vàng — ' + unit.code)}
       `;
     }
 
@@ -2267,8 +3143,8 @@
             ].map(s => `
               <div>
                 <div class="flex justify-between text-[11px] font-bold"><span>${s.label}</span><span>${s.val}%</span></div>
-                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full" style="width: ${s.val}%; background-color: ${s.color};"></div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full skill-bar-fill" style="width: ${s.val}%; background-color: ${s.color};"></div>
                 </div>
               </div>
             `).join('')}
@@ -2305,6 +3181,77 @@
           </table>
         </div>
       `;
+
+      // Hạng mục III-B: Chẩn đoán Sư phạm Phân hóa & Ma trận Đề thi Chuẩn cho các cấp lớp lớn (THCS / THPT QĐ 764 / IELTS IDP-BC)
+      const blueprintBox = document.getElementById('upperGradeExamBlueprintBox');
+      if (blueprintBox) {
+        let examSpecificHtml = '';
+        if (lvl.stageGroup === 'middle') {
+          examSpecificHtml = `
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5 text-xs">
+              <div class="font-extrabold text-indigo-950 text-sm flex items-center justify-between flex-wrap gap-2">
+                <span>📐 Ma Trận Đặc Tả Kiểm Tra Định Kỳ THCS &amp; Định Hướng Thi Vào Lớp 10 (Chuẩn GDPT 2018)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200 font-bold">7 Tiết / Unit • 105 Tiết / Năm</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong class="text-indigo-900">Nhận biết (40%)</strong><div class="text-slate-600 mt-0.5">Nhận diện âm ${unit.phonics}, từ vựng chủ điểm ${unit.theme || unit.code} &amp; dấu hiệu chia thì cơ bản.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong class="text-indigo-900">Thông hiểu (30%)</strong><div class="text-slate-600 mt-0.5">Điền từ ngữ cảnh (Cloze), đọc hiểu hội thoại/biển báo thực tế &amp; nghe bắt thông tin chi tiết.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong class="text-indigo-900">Vận dụng (20%)</strong><div class="text-slate-600 mt-0.5">Biến đổi câu (Sentence Transformation) áp dụng cấu trúc <em>${unit.grammar}</em>.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong class="text-indigo-900">Vận dụng cao (10%)</strong><div class="text-slate-600 mt-0.5">Viết đoạn văn 80–100 từ &amp; suy luận thông điệp bài đọc/thuyết trình Project.</div></div>
+              </div>
+            </div>
+          `;
+        } else if (lvl.stageGroup === 'high') {
+          examSpecificHtml = `
+            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5 text-xs">
+              <div class="font-extrabold text-blue-950 text-sm flex items-center justify-between flex-wrap gap-2">
+                <span>🎓 Đối Chiếu Ma Trận Đề Thi Tốt Nghiệp THPT Chương Trình Mới (QĐ 764/QĐ-BGDĐT — 40 Câu / 50 Phút)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white text-blue-800 border border-blue-200 font-bold">NB 22,5% (9c) • TH 37,5% (15c) • VD 40% (16c)</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-5 gap-2">
+                <div class="p-2.5 rounded-xl bg-white border border-blue-100"><strong class="text-blue-900">1. Thông báo (6 câu)</strong><div class="text-slate-600 mt-0.5">Từ loại, trật tự từ, rút gọn mệnh đề, giới từ &amp; Collocations của ${unit.code}.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-blue-100"><strong class="text-blue-900">2. Tờ rơi Leaflet (6 câu)</strong><div class="text-slate-600 mt-0.5">Lượng từ (another/other), cụm động từ (Phrasal verbs) &amp; từ vựng chủ đề.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-blue-100"><strong class="text-blue-900">3. Sắp xếp đoạn (5 câu)</strong><div class="text-slate-600 mt-0.5">Tư duy mạch lạc (Coherence) hội thoại, bức thư &amp; đoạn văn học thuật.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-blue-100"><strong class="text-blue-900">4. Khuyết mệnh đề (5 câu)</strong><div class="text-slate-600 mt-0.5">Vận dụng sâu cấu trúc <em>${unit.grammar}</em> &amp; sự hòa hợp chủ vị.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-blue-100"><strong class="text-blue-900">5. Đọc hiểu 2 bài (18 câu)</strong><div class="text-slate-600 mt-0.5">1 bài 8 câu + 1 bài 10 câu (Paraphrasing, chèn câu [I–IV], suy luận &gt;60% toàn đề).</div></div>
+              </div>
+            </div>
+          `;
+        } else if (lvl.stageGroup === 'ielts') {
+          examSpecificHtml = `
+            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2.5 text-xs">
+              <div class="font-extrabold text-rose-950 text-sm flex items-center justify-between flex-wrap gap-2">
+                <span>🏛️ Hồ Sơ Trọng Số &amp; Quy Chuẩn Chấm Thi Quốc Tế IDP / British Council (Áp dụng cho ${unit.code})</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white text-rose-800 border border-rose-200 font-bold">Writing = (Task 1 + Task 2 × 2) / 3</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                <div class="p-2.5 rounded-xl bg-white border border-rose-100"><strong class="text-rose-900">Listening (40 câu / 30p)</strong><div class="text-slate-600 mt-0.5">4 Parts × 10 câu. Quy đổi: 16–17c = 5.0 • 23–25c = 6.0 • 26–29c = 6.5 • 30–31c = 7.0 • 32–34c = 7.5 • 35–36c = 8.0.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-rose-100"><strong class="text-rose-900">Academic Reading (40c / 60p)</strong><div class="text-slate-600 mt-0.5">3 Passages. Quy đổi: 15–18c = 5.0 • 23–26c = 6.0 • 27–29c = 6.5 • 30–32c = 7.0 • 33–34c = 7.5 • 35–36c = 8.0.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-rose-100"><strong class="text-rose-900">Writing (60p • Trọng số 1:2)</strong><div class="text-slate-600 mt-0.5">Task 1 (≥150 từ, 20p, 33%) &amp; Task 2 (≥250 từ, 40p, 67%). Chấm độc lập 4 tiêu chí 25%: TA/TR • CC • LR • GRA.</div></div>
+                <div class="p-2.5 rounded-xl bg-white border border-rose-100"><strong class="text-rose-900">Speaking (11–14p • Tổng thể)</strong><div class="text-slate-600 mt-0.5">Giám khảo chấm xuyên suốt cả 3 Parts theo 4 tiêu chí 25%: Fluency &amp; Coherence • Lexical • Grammar • Pronunciation.</div></div>
+              </div>
+            </div>
+          `;
+        }
+
+        blueprintBox.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <strong class="text-slate-900 block mb-1">🎯 Câu hỏi Kiểm tra Khái niệm (CCQs / ICQs):</strong>
+              <span class="text-slate-600 leading-relaxed">${lp.spec.ccq}</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+              <strong class="text-amber-950 block mb-1">⚠️ Dự kiến Lỗi sai &amp; Biện pháp Khắc phục:</strong>
+              <span class="text-slate-700 leading-relaxed">${lp.spec.anticipation}</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+              <strong class="text-emerald-950 block mb-1">🔀 Dạy học Phân hóa Đối tượng (Differentiation):</strong>
+              <span class="text-slate-700 leading-relaxed">${lp.spec.differentiation}</span>
+            </div>
+          </div>
+          ${examSpecificHtml}
+        `;
+      }
 
       // Hạng mục IV: Tiến trình 4 Hoạt động (Mục tiêu - Nội dung - Sản phẩm - Tổ chức 4 bước)
       let allocated = lp.steps.map(st => Math.round((st.pct / 100) * state.lessonDuration));
@@ -2419,7 +3366,7 @@
 
       const lines = [
         '========================================================================',
-        'KẾ HOẠCH BÀI DẠY (GIÁO ÁN CHUẨN) — ' + lvl.shortName.toUpperCase(),
+        'NGÂN VƯƠNG CLASS — KẾ HOẠCH BÀI DẠY CHUYÊN SÂU (' + lvl.shortName.toUpperCase() + ')',
         'Tên bài dạy: ' + unit.title + ' | Tiết: ' + lp.sub.name,
         'Phân phối: ' + unit.semester + ' • ' + unit.weeks + ' | Thời lượng bài: ' + unit.periods + ' | Thời lượng tiết: ' + state.lessonDuration + ' phút',
         'Chuẩn đầu ra: ' + lvl.cefr + ' | Phương pháp: ' + lp.methodTitle,
@@ -2452,7 +3399,12 @@
           ...s.org.map(o => '      + ' + o)
         ].join('\n')),
         '',
-        'IV. BÀI TẬP VỀ NHÀ & DẶN DÒ',
+        'IV. CHẨN ĐOÁN SƯ PHẠM & DẠY HỌC PHÂN HÓA (NGÂN VƯƠNG CLASS)',
+        '   - Câu hỏi CCQs/ICQs: ' + lp.spec.ccq,
+        '   - Dự kiến khó khăn & Khắc phục: ' + lp.spec.anticipation,
+        '   - Phân hóa học sinh: ' + lp.spec.differentiation,
+        '',
+        'V. BÀI TẬP VỀ NHÀ & DẶN DÒ',
         '   - ' + lp.homework
       ];
       return lines.join('\n');
@@ -2518,7 +3470,7 @@
     function downloadAnnualSyllabusTxt() {
       const lvl = getCurrentLevel();
       const header = [
-        'PHÂN PHỐI CHƯƠNG TRÌNH CẢ NĂM — ' + lvl.title.toUpperCase(),
+        'NGÂN VƯƠNG CLASS — PHÂN PHỐI CHƯƠNG TRÌNH CẢ NĂM (' + lvl.shortName.toUpperCase() + ')',
         'Chuẩn đầu ra: ' + lvl.cefr + ' | Quy mô: ' + lvl.volume,
         'Số bài đầy đủ: ' + lvl.unitsDetailed.length + ' đơn vị bài học & ôn tập',
         '========================================================================'
@@ -2767,9 +3719,342 @@
       }
     }
 
+    // =========================================================================
+    // 12. PROFESSIONAL VISUAL EFFECTS ENGINE (SPOTLIGHT, MORPH & STAGE PARTICLES)
+    // =========================================================================
+    state.visualFxEnabled = true;
+    let ambientAnimId = null;
+    let ambientParticles = [];
+
+    function toggleVisualFx() {
+      state.visualFxEnabled = !state.visualFxEnabled;
+      document.body.classList.toggle('fx-reduced', !state.visualFxEnabled);
+      const btn = document.getElementById('fxToggleBtn');
+      if (btn) {
+        btn.className = state.visualFxEnabled
+          ? 'p-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-amber-600 transition'
+          : 'p-2 rounded-full border border-slate-200 bg-slate-100 text-slate-400 transition';
+      }
+      if (state.visualFxEnabled) {
+        startAmbientCanvas();
+        showToast('Đã bật hiệu ứng ánh sáng & chuyển động nền', '✨');
+      } else {
+        stopAmbientCanvas();
+        showToast('Đã chuyển sang chế độ tĩnh tiết kiệm pin', '🌙');
+      }
+    }
+
+    function triggerStageMorphEffect(level) {
+      if (!state.visualFxEnabled) return;
+      ['heroSection', 'fullUnitNavigatorCard', 'adaptiveLearningGrid'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('morph-active');
+          void el.offsetWidth;
+          el.classList.add('morph-active');
+        }
+      });
+      rebuildAmbientParticles(level);
+    }
+
+    function updateTopProgressBar() {
+      const bar = document.getElementById('topProgressBar');
+      if (!bar) return;
+      const lvlIdx = LEVELS_DATA.findIndex(l => l.id === state.currentLevelId);
+      const levelRatio = ((lvlIdx + 1) / LEVELS_DATA.length) * 100;
+      const scrollMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollRatio = Math.min(100, Math.max(0, (window.scrollY / scrollMax) * 100));
+      const combined = window.scrollY > 40 ? scrollRatio : Math.max(10, levelRatio);
+      bar.style.width = combined.toFixed(1) + '%';
+    }
+
+    function stopAmbientCanvas() {
+      if (ambientAnimId) {
+        cancelAnimationFrame(ambientAnimId);
+        ambientAnimId = null;
+      }
+    }
+
+    function rebuildAmbientParticles(level) {
+      const canvas = document.getElementById('ambientFxCanvas');
+      if (!canvas) return;
+      const w = canvas.width = window.innerWidth;
+      const h = canvas.height = window.innerHeight;
+      const lvl = level || getCurrentLevel();
+      const theme = UI_THEMES[lvl.themeKey];
+      const count = Math.min(32, Math.max(16, Math.floor((w * h) / 48000)));
+      ambientParticles = [];
+      for (let i = 0; i < count; i++) {
+        ambientParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: lvl.stageGroup === 'primary' ? (3 + Math.random() * 4.5) : (1.8 + Math.random() * 2.6),
+          vx: (Math.random() - 0.5) * (lvl.stageGroup === 'ielts' ? 0.22 : 0.42),
+          vy: lvl.stageGroup === 'primary' ? (-0.25 - Math.random() * 0.35) : ((Math.random() - 0.5) * 0.35),
+          alpha: 0.14 + Math.random() * 0.24,
+          color: i % 2 === 0 ? theme.primary : theme.secondary,
+          shape: lvl.stageGroup === 'primary' && i % 3 === 0 ? 'star' : 'dot'
+        });
+      }
+    }
+
+    function drawMiniStar(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3;
+      let x = cx;
+      let y = cy;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerR;
+        y = cy + Math.sin(rot) * outerR;
+        ctx.lineTo(x, y);
+        rot += step;
+        x = cx + Math.cos(rot) * innerR;
+        y = cy + Math.sin(rot) * innerR;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerR);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function startAmbientCanvas() {
+      stopAmbientCanvas();
+      if (!state.visualFxEnabled) return;
+      const canvas = document.getElementById('ambientFxCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (ambientParticles.length === 0) rebuildAmbientParticles(getCurrentLevel());
+
+      function frame() {
+        if (!state.visualFxEnabled) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const lvl = getCurrentLevel();
+        const connectNodes = lvl.stageGroup === 'middle' || lvl.stageGroup === 'high';
+
+        for (let i = 0; i < ambientParticles.length; i++) {
+          const p = ambientParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10;
+          if (p.y > h + 10) p.y = -10;
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          if (p.shape === 'star') {
+            drawMiniStar(ctx, p.x, p.y, 5, p.r * 1.35, p.r * 0.6);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          if (connectNodes) {
+            for (let j = i + 1; j < ambientParticles.length; j++) {
+              const q = ambientParticles[j];
+              const dx = p.x - q.x;
+              const dy = p.y - q.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 135) {
+                ctx.save();
+                ctx.globalAlpha = (1 - dist / 135) * 0.09;
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+          }
+        }
+        ambientAnimId = requestAnimationFrame(frame);
+      }
+      ambientAnimId = requestAnimationFrame(frame);
+    }
+
+    // Spotlight cursor tracking & click coordinate capture for floating rewards
+    document.addEventListener('pointermove', (e) => {
+      if (!state.visualFxEnabled) return;
+      const card = e.target.closest ? e.target.closest('.adaptive-card') : null;
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--spot-x', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--spot-y', (e.clientY - rect.top) + 'px');
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', (e) => {
+      window._lastClickX = e.clientX;
+      window._lastClickY = e.clientY;
+    }, { passive: true });
+
+    window.addEventListener('scroll', updateTopProgressBar, { passive: true });
+    window.addEventListener('resize', () => {
+      if (state.visualFxEnabled) rebuildAmbientParticles(getCurrentLevel());
+      updateTopProgressBar();
+    });
+
+    function rawListeningToBand(raw) {
+      const n = Math.max(0, Math.min(40, Math.round(raw)));
+      if (n >= 39) return 9.0;
+      if (n >= 37) return 8.5;
+      if (n >= 35) return 8.0;
+      if (n >= 32) return 7.5;
+      if (n >= 30) return 7.0;
+      if (n >= 26) return 6.5;
+      if (n >= 23) return 6.0;
+      if (n >= 18) return 5.5;
+      if (n >= 16) return 5.0;
+      if (n >= 13) return 4.5;
+      if (n >= 10) return 4.0;
+      if (n >= 6) return 3.5;
+      return 3.0;
+    }
+
+    function rawAcademicReadingToBand(raw) {
+      const n = Math.max(0, Math.min(40, Math.round(raw)));
+      if (n >= 39) return 9.0;
+      if (n >= 37) return 8.5;
+      if (n >= 35) return 8.0;
+      if (n >= 33) return 7.5;
+      if (n >= 30) return 7.0;
+      if (n >= 27) return 6.5;
+      if (n >= 23) return 6.0;
+      if (n >= 19) return 5.5;
+      if (n >= 15) return 5.0;
+      if (n >= 13) return 4.5;
+      if (n >= 10) return 4.0;
+      if (n >= 6) return 3.5;
+      return 3.0;
+    }
+
+    function applyRawToBandSliders() {
+      const rL = parseFloat(document.getElementById('raw_L_input').value) || 0;
+      const rR = parseFloat(document.getElementById('raw_R_input').value) || 0;
+      const wt1 = Math.max(1, Math.min(9, parseFloat(document.getElementById('raw_WT1_input').value) || 6.0));
+      const wt2 = Math.max(1, Math.min(9, parseFloat(document.getElementById('raw_WT2_input').value) || 6.5));
+
+      const bandL = rawListeningToBand(rL);
+      const bandR = rawAcademicReadingToBand(rR);
+      const rawW = (wt1 + wt2 * 2) / 3;
+      const bandW = Math.round(rawW * 2) / 2;
+
+      document.getElementById('input_L').value = bandL;
+      document.getElementById('input_R').value = bandR;
+      document.getElementById('input_W').value = bandW;
+
+      const expEl = document.getElementById('weightedWritingExplain');
+      if (expEl) {
+        expEl.textContent = 'Nghe ' + Math.round(rL) + '/40 → ' + bandL.toFixed(1) + ' | Đọc ' + Math.round(rR) + '/40 → ' + bandR.toFixed(1) + ' | Writing = (' + wt1.toFixed(1) + ' + ' + wt2.toFixed(1) + '×2)/3 = ' + rawW.toFixed(2) + ' → ' + bandW.toFixed(1);
+      }
+      updateBandCalculator();
+    }
+
+    function openCommandPalette() {
+      const modal = document.getElementById('commandPaletteModal');
+      const inp = document.getElementById('cmdPaletteInput');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (inp) {
+        inp.value = '';
+        renderCommandPaletteResults('');
+        setTimeout(() => inp.focus(), 40);
+      }
+      refreshIcons();
+    }
+
+    function closeCommandPalette() {
+      const modal = document.getElementById('commandPaletteModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function jumpFromCommandPalette(levelId, unitIdx, targetTab) {
+      closeCommandPalette();
+      selectLevel(levelId);
+      selectUnitPill(unitIdx);
+      switchWorkspaceTab(targetTab);
+      showToast('Đã mở ' + getCurrentLevel().shortName + ' — ' + getCurrentUnit().code + '!', '🚀');
+    }
+
+    function renderCommandPaletteResults(query) {
+      const box = document.getElementById('cmdPaletteResults');
+      if (!box) return;
+      const q = (query || '').trim().toLowerCase();
+      const matches = [];
+      for (let lIdx = 0; lIdx < LEVELS_DATA.length; lIdx++) {
+        const lvl = LEVELS_DATA[lIdx];
+        for (let uIdx = 0; uIdx < lvl.unitsDetailed.length; uIdx++) {
+          const u = lvl.unitsDetailed[uIdx];
+          if (!q) {
+            if (uIdx === 0 || (lvl.stageGroup === 'ielts' && uIdx === 1)) {
+              matches.push({ lvl, u, uIdx });
+            }
+          } else {
+            const hay = (lvl.shortName + ' ' + u.code + ' ' + u.title + ' ' + u.grammar + ' ' + u.phonics + ' ' + u.vocab.map(v => v.word + ' ' + v.vi).join(' ')).toLowerCase();
+            if (hay.includes(q)) {
+              matches.push({ lvl, u, uIdx });
+              if (matches.length >= 24) break;
+            }
+          }
+        }
+        if (matches.length >= 24) break;
+      }
+
+      if (matches.length === 0) {
+        box.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Không tìm thấy bài học khớp từ khóa. Hãy thử "Phonics", "Passive", "Ecotourism", "Lớp 9", hoặc "Task 2".</div>';
+        return;
+      }
+
+      box.innerHTML = matches.map(({ lvl, u, uIdx }) => {
+        const theme = UI_THEMES[lvl.themeKey];
+        return `
+          <div class="p-2.5 rounded-xl hover:bg-slate-50 flex flex-wrap items-center justify-between gap-2 transition">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-extrabold" style="background-color: ${theme.primarySoft}; color: ${theme.primary};">${lvl.shortName}</span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${u.title}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">${u.grammar} • ${u.phonics}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="jumpFromCommandPalette('${lvl.id}', ${uIdx}, 'learn')"
+                class="px-2.5 py-1 text-xs font-bold rounded-lg text-white" style="background-color: ${theme.primary};">Học bài</button>
+              <button type="button" onclick="jumpFromCommandPalette('${lvl.id}', ${uIdx}, 'lesson_plan')"
+                class="px-2.5 py-1 text-xs font-bold rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700">Giáo án</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+        closePlacementModal();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedProgress();
       selectLevel('g1');
+      startAmbientCanvas();
     });
   </script>
 </body>
