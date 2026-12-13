@@ -1,0 +1,17 @@
+{
+  "name": "Ngân Vương Class — Học tiếng Anh lớp 1–12 và IELTS",
+  "short_name": "Ngân Vương",
+  "description": "Học tiếng Anh lớp 1–12 theo Global Success và luyện thi IELTS.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffbeb",
+  "theme_color": "#ea580c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
