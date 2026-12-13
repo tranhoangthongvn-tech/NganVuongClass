@@ -1,6 +1,6 @@
-const CACHE = 'nvc-v1';
+const CACHE = 'nvc-v2';
 const CORE = [
-  './', 'index.html', 'styles.css?v=1', 'app.js?v=1', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css?v=1', 'app.js?v=1', 'vocab-pro.js?v=1', 'pro.js?v=1', 'manifest.webmanifest',
   'assets/hero_primary.webp', 'assets/kids_mascot.webp', 'icons/icon-192.png',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js',
