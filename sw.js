@@ -1,11 +1,9 @@
-const CACHE = 'nvc-v2';
+const CACHE = 'nvc-v3';
 const CORE = [
-  './', 'index.html', 'styles.css?v=1', 'app.js?v=1', 'vocab-pro.js?v=1', 'pro.js?v=1', 'manifest.webmanifest',
-  'assets/hero_primary.webp', 'assets/kids_mascot.webp', 'icons/icon-192.png',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
-  'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js',
-  'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js'
+  './', 'index.html', 'styles.css?v=1', 'app.js?v=1', 'vocab-pro.js?v=3', 'pro.js?v=3', 'lib/icons.js?v=3', 'lib/confetti.js?v=3', 'manifest.webmanifest',
+  'assets/hero_primary.webp', 'assets/kids_mascot.webp', 'icons/icon-192.png'
 ];
+const HOME = new URL('./', self.registration.scope).pathname;
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting()));
 });
@@ -17,8 +15,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const isPage = req.mode === 'navigate';
   if (isPage) {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); return r; })
-      .catch(() => caches.match('index.html')));
+    const p = new URL(req.url).pathname, home = p === HOME || p === HOME + 'index.html';
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(home ? 'index.html' : req, cp)); } return r; })
+      .catch(() => home ? caches.match('index.html') : caches.match(req).then(h => h || caches.match('index.html'))));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {

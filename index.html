@@ -23,14 +23,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Ngân Vương" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preload" as="image" href="assets/hero_primary.webp" fetchpriority="high" />
   
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="stylesheet" href="styles.css?v=1" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "EducationalOrganization", "name": "Ngân Vương Class", "url": "https://tranhoangthongvn-tech.github.io/NganVuongClass/", "description": "Học tiếng Anh lớp 1–12 và luyện thi IELTS", "inLanguage": "vi"}</script>
 </head>
 <body data-ui-mode="primary_early" class="min-h-screen flex flex-col relative">
 
@@ -465,7 +461,7 @@
   <footer class="border-t border-slate-200/80 bg-white/80 backdrop-blur-md py-4 px-4 sm:px-6 mt-8">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
       <span><strong class="text-slate-700">Ngân Vương Class</strong> • Hệ sinh thái 255 Bài học &amp; Kế hoạch bài dạy chuyên sâu (CV 2345 / CV 5512 / QĐ 764 / Cambridge CELTA)</span>
-      <span>Giao diện thích ứng thông minh 5 cấp độ nhận thức • Nhấn <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-[10px] font-bold">Ctrl+K</kbd> để chuyển bài tức thì</span>
+      <a href="tu-vung/index.html" style="font-weight:700;text-decoration:underline">Danh sách từ vựng theo lớp</a>
     </div>
   </footer>
 
@@ -505,8 +501,10 @@
     <span id="toastMessage">Đã cập nhật!</span>
   </div>
 
+  <script defer src="lib/icons.js?v=3"></script>
+  <script defer src="lib/confetti.js?v=3"></script>
   <script defer src="app.js?v=1"></script>
-  <script defer src="vocab-pro.js?v=1"></script>
-  <script defer src="pro.js?v=1"></script>
+  <script defer src="vocab-pro.js?v=3"></script>
+  <script defer src="pro.js?v=3"></script>
 </body>
 </html>

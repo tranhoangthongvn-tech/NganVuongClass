@@ -75,12 +75,23 @@
   });
 
   // ---------------------------------------------------------------- 2. QUESTION BANK
-  const quizCache = {};
+  const quizCache = {}, quizTry = {};
   window.getQuizForActiveUnit = function (lvl, uIdx) {
     const key = lvl.id + '_' + uIdx;
-    if (quizCache[key]) return quizCache[key];
+    return quizCache[key] || (quizCache[key] = makeQuiz(lvl, uIdx, 'quiz' + key + (quizTry[key] || '')));
+  };
+  const wordRe = (w, f) => new RegExp('(^|[^A-Za-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])', f || 'i');
+  const blank = (ex, w, gap) => ex.replace(wordRe(w, 'gi'), (m, p) => p + gap);
+  // hai câu sai trật tự từ, tạo bằng cách đảo cặp từ liền kề
+  function wrongOrders(ex) {
+    const m = ex.match(/^(.*?)([.!?]?)$/); const t = m[1].split(' ');
+    if (t.length < 4 || t.length > 9 || /[,;:]/.test(m[1])) return null;
+    const sw = i => { const a = t.slice(); [a[i], a[i + 1]] = [a[i + 1], a[i]]; return a.join(' ') + m[2]; };
+    const o = [sw(1), sw(2)]; return new Set(o.concat(ex)).size === 3 ? o : null;
+  }
+  function makeQuiz(lvl, uIdx, seed) {
     const unit = lvl.unitsDetailed[uIdx] || lvl.unitsDetailed[0];
-    const r = rng('quiz' + key);
+    const r = rng(seed);
     const vocab = unit.vocab.slice();
     const own = new Set(vocab.map(v => v.word.toLowerCase()));
     let pool = [];
@@ -88,8 +99,10 @@
     if (pool.length < 6) LEVELS_DATA.forEach(l => l.unitsDetailed.forEach(u => u.vocab.forEach(v => { if (!own.has(v.word.toLowerCase())) pool.push(v); })));
     pool = shuffle(pool, r);
     let pi = 0;
-    const distract = (n, field, avoid, pos) => { const out = []; const seen = new Set([String(avoid).toLowerCase()]);
-      const tryAdd = v => { const val = v[field]; if (out.length < n && !seen.has(String(val).toLowerCase())) { seen.add(String(val).toLowerCase()); out.push(val); } };
+    const parts = x => String(x).toLowerCase().replace(/\(.*?\)/g, '').split(/[,;\/]/).map(p => p.trim()).filter(Boolean);
+    const distract = (n, field, avoid, pos) => { const tg = vocab.find(v => v[field] === avoid); const tp = tg ? parts(tg.vi) : [];
+      const clash = v => tg && parts(v.vi).some(p => tp.some(q => p === q || p.includes(q) || q.includes(p))); const out = []; const seen = new Set([String(avoid).toLowerCase()]);
+      const tryAdd = v => { const val = v[field]; if (out.length < n && !clash(v) && !seen.has(String(val).toLowerCase())) { seen.add(String(val).toLowerCase()); out.push(val); } };
       if (pos) { const same = pool.filter(v => v.pos === pos); const st = Math.floor(r() * Math.max(1, same.length)); for (let k = 0; k < same.length && out.length < n; k++) tryAdd(same[(st + k) % same.length]); }
       let guard = 0; while (out.length < n && guard++ < pool.length * 2) tryAdd(pool[pi++ % pool.length]); return out; };
     const make = (q, correct, wrongs, explain, word, extra) => {
@@ -107,20 +120,23 @@
     // C. điền từ vào câu ví dụ (3)
     let c = 0;
     for (let i = 5; i < 5 + order.length && c < 3; i++) {
-      const v = pickW(i); const ex = v.ex || ''; const re = new RegExp('\\b' + v.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-      if (!re.test(ex)) continue;
-      c++; qs.push(make('Điền từ còn thiếu: <i>"' + esc(ex.replace(re, '______')) + '"</i>', v.word, distract(2, 'word', v.word, v.pos), 'Câu đúng: <i>"' + esc(ex) + '"</i> — ' + esc(v.word) + ' = ' + esc(v.vi) + '.', v.word));
+      const v = pickW(i); const ex = v.ex || '';
+      if (!wordRe(v.word).test(ex)) continue;
+      c++; qs.push(make('Điền từ có nghĩa <b>"' + esc(v.vi) + '"</b> vào câu: <i>"' + esc(blank(ex, v.word, '______')) + '"</i>', v.word, distract(2, 'word', v.word, v.pos), 'Câu đúng: <i>"' + esc(ex) + '"</i> — ' + esc(v.word) + ' = ' + esc(v.vi) + '.', v.word));
     }
     // D. nghe và chọn từ (2)
     for (let i = 8; i < 10; i++) { const v = pickW(i); qs.push(make('<button type="button" class="nvc-ear" onclick="event.stopPropagation();speakEnglish(\'' + esc(jsq(v.word)) + '\', ' + (primary ? 0.8 : 0.95) + ')">🔊 Nghe</button> Bấm nghe và chọn từ đúng:', v.word, distract(2, 'word', v.word, v.pos), 'Từ được đọc là <b>' + esc(v.word) + '</b> ' + esc(v.ipa) + ' (' + esc(v.vi) + ').', v.word)); }
+    // G. trật tự từ (2)
+    let g = 0;
+    for (const v of shuffle(vocab, r)) { if (g >= 2) break; const bad = wrongOrders(v.ex || ''); if (!bad) continue; g++;
+      qs.push(make('Câu nào viết <b>đúng thứ tự từ</b>?', v.ex, bad, 'Câu đúng: <i>"' + esc(v.ex) + '"</i>', v.word)); }
     // E. phiên âm (1)
     { const v = pickW(10); qs.push(make('Phiên âm <b>' + esc(v.ipa) + '</b> là của từ nào?', v.word, distract(2, 'word', v.word, v.pos), esc(v.ipa) + ' là cách đọc của <b>' + esc(v.word) + '</b>. Đọc to 3 lần để nhớ trọng âm.', v.word)); }
     // F. trọng tâm ngữ pháp của bài (1)
     { const others = shuffle(lvl.unitsDetailed.filter(u => u !== unit && u.grammar && u.grammar !== unit.grammar), r).slice(0, 2).map(u => u.grammar);
-      if (others.length === 2 && unit.grammar) qs.push(make('Mẫu câu / trọng tâm nào thuộc bài <b>' + esc(unit.title) + '</b>?', unit.grammar, others, 'Trọng tâm của bài: <b>' + esc(unit.grammar) + '</b>. Ôn lại phần Ngữ pháp trong Giáo án.', null)); }
-    quizCache[key] = qs;
+      if (others.length === 2 && unit.grammar) qs.push(make('Mẫu câu / trọng tâm nào thuộc bài <b>' + esc(unit.title) + '</b>?', unit.grammar, others, 'Trọng tâm của bài: <b>' + esc(unit.grammar) + '</b>. Ôn lại phần Ngữ pháp trong Giáo án.', null, { unitOnly: true })); }
     return qs;
-  };
+  }
   const _renderQuizBlock = window.renderQuizBlock;
   window.renderQuizBlock = function (lvl, heading) {
     const html = _renderQuizBlock(lvl, heading);
@@ -134,11 +150,12 @@
   window.answerQuiz = function (qIdx, oIdx) {
     const lvl = getCurrentLevel(); const q = getQuizForActiveUnit(lvl, state.selectedUnitIndex)[qIdx];
     const already = state.quizSelections[getUnitKey() + '_q' + qIdx] !== undefined;
+    if (already) return; // chỉ tính lần chọn đầu tiên
     _answerQuiz(qIdx, oIdx);
     if (!already) {
       NVC.stats.quiz(oIdx === q.ans);
       if (q.word) { const v = getCurrentUnit(lvl).vocab.find(x => x.word === q.word); if (v) NVC.srs.grade(lvl.id, state.selectedUnitIndex, v, oIdx === q.ans ? 'good' : 'again', true); }
-      NVC.streak.touch();
+      NVC.streak.touch(); renderToday();
     }
   };
 
@@ -172,34 +189,42 @@
     ielts_foundation: 'IELTS 3.5 → 5.0: xây nền 4 kỹ năng.', ielts_intensive: 'IELTS 5.0 → 6.5: chiến lược theo dạng bài.', ielts_master: 'IELTS 6.5 → 7.5+: học thuật C1 và thi thử.'
   };
   const P = { branch: null, tier: 0, asked: 0, used: {}, log: [] };
+  const pLeft = t => PB[P.branch].tiers[t].qs.length - (P.used[t] || 0);
   function pQuestion() {
-    const b = PB[P.branch], t = b.tiers[P.tier]; P.used[P.tier] = P.used[P.tier] || 0;
-    let q = t.qs[P.used[P.tier] % t.qs.length]; P.used[P.tier]++;
+    const t = PB[P.branch].tiers[P.tier]; const q = t.qs[P.used[P.tier] || 0]; P.used[P.tier] = (P.used[P.tier] || 0) + 1;
     const r = rng('p' + P.asked + P.tier); const opts = shuffle(q[1].map((o, i) => ({ o, ok: i === q[2] })), r);
     return { text: q[0], opts };
+  }
+  // dừng khi đủ câu, khi hết câu mới ở bậc này, hoặc khi kết quả ở bậc cao nhất/thấp nhất đã rõ
+  function pDone() {
+    const b = PB[P.branch], L = P.log, n = L.length; if (n >= b.n || pLeft(P.tier) <= 0) return true;
+    if (n < 5) return false; const a = L[n - 1], c = L[n - 2]; const top = b.tiers.length - 1;
+    return a.tier === c.tier && a.ok === c.ok && ((a.tier === top && a.ok) || (a.tier === 0 && !a.ok));
+  }
+  function pLevel() {
+    const by = {}; P.log.forEach(x => { const o = by[x.tier] = by[x.tier] || { r: 0, n: 0 }; o.n++; if (x.ok) o.r++; });
+    const t = Object.keys(by).map(Number).sort((a, b) => a - b); const pass = t.filter(k => by[k].r > 0 && by[k].r * 2 >= by[k].n);
+    return pass.length ? pass[pass.length - 1] : t[0];
   }
   window.openPlacementModal = function () {
     const m = document.getElementById('placementModal'); m.classList.remove('hidden'); m.classList.add('flex');
     Object.assign(P, { branch: null, tier: 0, asked: 0, used: {}, log: [] });
-    document.getElementById('placementBody').innerHTML = '<div class="nvc-p"><p class="nvc-muted">Chọn đối tượng để bài kiểm tra vừa sức (8–9 câu, câu sau khó hoặc dễ hơn tùy câu trước):</p>' +
+    document.getElementById('placementBody').innerHTML = '<div class="nvc-p"><p class="nvc-muted">Chọn đối tượng để bài kiểm tra vừa sức (5–9 câu, câu sau khó hoặc dễ hơn tùy câu trước):</p>' +
       Object.keys(PB).map(k => '<button type="button" class="nvc-opt" onclick="NVC.pStart(\'' + k + '\')">' + esc(PB[k].label) + '</button>').join('') + '</div>';
   };
   function pRender() {
     const b = PB[P.branch];
-    if (P.asked >= b.n) return pResult();
+    if (pDone()) return pResult();
     P.cur = pQuestion();
     let text = P.cur.text, listen = '';
     if (text.startsWith('LISTEN:')) { const [w, rest] = text.slice(7).split('|'); text = rest; listen = '<button type="button" class="nvc-ear" onclick="speakEnglish(\'' + esc(jsq(w)) + '\',0.8)">🔊 Nghe</button> '; setTimeout(() => speakEnglish(w, 0.8), 300); }
     const pct = Math.round(P.asked / b.n * 100);
-    document.getElementById('placementBody').innerHTML = '<div class="nvc-p"><div class="nvc-row"><span>Câu ' + (P.asked + 1) + '/' + b.n + '</span><span>' + pct + '%</span></div><div class="nvc-prog"><i style="width:' + pct + '%"></i></div>' +
+    document.getElementById('placementBody').innerHTML = '<div class="nvc-p"><div class="nvc-row"><span>Câu ' + (P.asked + 1) + ' (tối đa ' + b.n + ')</span><span>' + pct + '%</span></div><div class="nvc-prog"><i style="width:' + pct + '%"></i></div>' +
       '<div class="nvc-q">' + listen + text + '</div><div class="nvc-grid">' + P.cur.opts.map((o, i) => '<button type="button" class="nvc-opt" onclick="NVC.pAnswer(' + i + ')">' + o.o + '</button>').join('') + '</div></div>';
   }
   function pResult() {
     const b = PB[P.branch];
-    // điểm dừng của thang: cấp độ ở câu cuối; nếu câu cuối sai thì lùi về cấp đó
-    let rec = P.tier; const last = P.log[P.log.length - 1];
-    if (last && !last.ok) rec = Math.max(0, last.tier - 0);
-    if (last && last.ok) rec = last.tier;
+    const rec = pLevel();
     const id = b.tiers[rec].id, right = P.log.filter(x => x.ok).length;
     LS.set('nvc_placement', { date: today(), branch: P.branch, level: id, right, total: P.log.length });
     NVC.badges.award('placement');
@@ -238,12 +263,11 @@
     all() { return LS.get('nvc_srs_v1', {}); },
     save(d) { LS.set('nvc_srs_v1', d); },
     key(lv, ui, w) { return lv + '|' + ui + '|' + w; },
-    seed(lv, ui) { const d = this.all(); const u = LEVELS_DATA.find(l => l.id === lv).unitsDetailed[ui]; let n = 0; const t = dayNum(today());
-      u.vocab.forEach(v => { const k = this.key(lv, ui, v.word); if (!d[k]) { d[k] = { box: 0, due: t + 1, seen: 0, wrong: 0 }; n++; } }); if (n) this.save(d); },
+    fresh(lv, ui) { const d = this.all(); const u = LEVELS_DATA.find(l => l.id === lv).unitsDetailed[ui]; return u.vocab.map(v => this.key(lv, ui, v.word)).filter(k => !d[k] || !d[k].seen); },
     grade(lv, ui, v, res, silent) { const d = this.all(); const k = this.key(lv, ui, v.word); const t = dayNum(today()); const it = d[k] || { box: 0, due: t, seen: 0, wrong: 0 };
       it.seen++; if (res === 'again') { it.box = 1; it.wrong++; it.due = t; } else { it.box = Math.min(5, it.box + 1); it.due = t + INTERVALS[it.box]; }
       d[k] = it; this.save(d); if (!silent) NVC.stats.reviewed(); },
-    due() { const d = this.all(), t = dayNum(today()); return Object.keys(d).filter(k => d[k].due <= t).sort((a, b) => d[a].box - d[b].box); },
+    due() { const d = this.all(), t = dayNum(today()); return Object.keys(d).filter(k => d[k].seen > 0 && d[k].due <= t).sort((a, b) => d[a].box - d[b].box); },
     weak(n) { const d = this.all(); return Object.keys(d).filter(k => d[k].wrong > 0).sort((a, b) => d[b].wrong - d[a].wrong).slice(0, n || 10); },
     lookup(k) { const [lv, ui, w] = k.split('|'); const l = LEVELS_DATA.find(x => x.id === lv); if (!l) return null; const u = l.unitsDetailed[+ui]; const v = u && u.vocab.find(x => x.word === w); return v ? { lv, ui: +ui, v, unit: u, level: l } : null; }
   };
@@ -265,6 +289,7 @@
     pron(good) { const s = this.bump(s => { s.pron++; if (good) s.pronGood++; const d = s.log[today()] = s.log[today()] || { q: 0, r: 0, p: 0 }; d.p++; }); if (s.pronGood >= 10) badges.award('pron10'); }
   };
   const BADGES = {
+    exam8: ['🎓', 'Sẵn sàng đi thi', 'Thi thử đạt từ 8 điểm'],
     placement: ['🎯', 'Nhà thám hiểm', 'Hoàn thành bài kiểm tra xếp lớp'], streak3: ['🔥', 'Chăm chỉ 3 ngày', 'Học 3 ngày liên tiếp'], streak7: ['🏅', 'Tuần lễ vàng', 'Học 7 ngày liên tiếp'], streak30: ['👑', 'Kiên trì 30 ngày', 'Học 30 ngày liên tiếp'],
     quiz50: ['🧠', 'Đầu bảng đố vui', 'Trả lời đúng 50 câu'], review20: ['🔁', 'Ôn bài đều đặn', 'Ôn 20 thẻ từ'], review200: ['📚', 'Kho từ vựng', 'Ôn 200 thẻ từ'], pron10: ['🎤', 'Phát âm chuẩn', '10 lần phát âm đạt'], report: ['📊', 'Phụ huynh đồng hành', 'Xem báo cáo tiến độ'], worksheet: ['🖨️', 'Giáo viên tận tâm', 'In phiếu bài tập']
   };
@@ -281,7 +306,7 @@
   const normT = s => String(s).toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
   function listen(target, cb) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { cb({ error: 'Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome trên máy tính hoặc Android.' }); return; }
+    if (!SR) { cb({ error: 'Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Bấm Ghi âm và nghe lại để tự so với mẫu.' }); return; }
     const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 5;
     rec.onresult = e => { const alts = Array.from(e.results[0]).map(x => x.transcript); const t = normT(target);
       let best = 0, heard = alts[0]; alts.forEach(a => { const n = normT(a); const sc = n.includes(t) ? 1 : 1 - lev(n, t) / Math.max(n.length, t.length, 1); if (sc > best) { best = sc; heard = a; } });
@@ -346,7 +371,7 @@
       '<button onclick="print()" style="margin:12px 0;padding:8px 16px;background:#ea580c;color:#fff;border:0;border-radius:99px;font-weight:600;cursor:pointer">🖨️ In phiếu</button>' +
       '<h2>A. ' + (primary ? 'Tô và viết lại từ' : 'Viết lại từ và nghĩa') + '</h2><div class="tr">' + v.slice(0, 8).map(x => '<div>' + (primary ? '<div class="trace">' + esc(x.word) + '</div>' : '<b>' + esc(x.word) + '</b> ' + esc(x.ipa) + '<br>') + '<span class="line" style="min-width:220px"></span> <span class="muted">' + esc(x.emoji) + ' ' + esc(x.vi) + '</span></div>').join('') + '</div>' +
       '<h2>B. Nối ' + (primary ? 'tranh' : 'từ') + ' với ' + (primary ? 'từ' : 'nghĩa') + '</h2><div class="mt">' + match.map((x, i) => '<div>' + (i + 1) + '. ' + (primary ? '<span style="font-size:26px">' + esc(x.emoji) + '</span>' : esc(x.word)) + '</div><div></div><div>' + String.fromCharCode(97 + i) + '. ' + esc(primary ? right[i].word : right[i].vi) + '</div>').join('') + '</div>' +
-      (blanks.length ? '<h2>C. Điền từ vào chỗ trống</h2><div class="bank"><b>Từ gợi ý:</b> ' + bank.map(esc).join(' • ') + '</div><ol>' + blanks.map(x => '<li>' + esc(x.ex.replace(new RegExp('\\b' + x.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), '__________')) + '</li>').join('') + '</ol>' : '') +
+      (blanks.length ? '<h2>C. Điền từ vào chỗ trống</h2><div class="bank"><b>Từ gợi ý:</b> ' + bank.map(esc).join(' • ') + '</div><ol>' + blanks.map(x => '<li>' + esc(blank(x.ex, x.word, '__________')) + ' <span class="muted">(' + esc(x.vi) + ')</span></li>').join('') + '</ol>' : '') +
       '<h2>D. ' + (primary ? 'Viết 2 câu theo mẫu' : 'Vận dụng: viết 3 câu dùng cấu trúc của bài') + '</h2><p class="muted">Mẫu: ' + esc(u.grammar) + '</p><ol>' + Array(primary ? 2 : 3).fill('<li><span class="line" style="min-width:600px"></span></li>').join('') + '</ol>' +
       '<div class="ans"><h2>Đáp án (dành cho giáo viên/phụ huynh)</h2><p><b>B.</b> ' + match.map((x, i) => (i + 1) + '–' + String.fromCharCode(97 + right.indexOf(x))).join(', ') + '</p>' + (blanks.length ? '<p><b>C.</b> ' + blanks.map((x, i) => (i + 1) + '. ' + esc(x.word)).join(' • ') + '</p>' : '') + '</div></body></html>';
     const w = window.open('', '_blank'); if (!w) { showToast('Trình duyệt đã chặn cửa sổ mới. Cho phép pop-up rồi thử lại.', '⚠️'); return; }
@@ -384,7 +409,31 @@
   .nvc-sel{border:1px solid #cbd5e1;border-radius:10px;padding:8px;font:inherit;font-size:14px;background:#fff}
   .nvc-bars div{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.nvc-bars i{display:block;height:10px;border-radius:9px;background:var(--primary,#ea580c)}
   .nvc-list li{margin:4px 0;font-size:14px}
-  @media (max-width:640px){.nvc-fab span.t{display:none}}`;
+  .nvc-pn{min-width:0}.nvc-grid .nvc-opt{margin:0}
+  #uiModeBadge,#heroUiDesignTag{display:none!important}
+  .nvc-today{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--bg-card,#fff);border:1px solid var(--border-color,#fed7aa);border-radius:22px;padding:14px 18px;box-shadow:var(--card-shadow)}
+  .nvc-ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#1e293b}
+  .nvc-ring span{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center}
+  .nvc-today h2{margin:0;font-size:16px;font-weight:800;color:#1e293b;line-height:1.35}.nvc-today p{margin:2px 0 0;font-size:13px;color:#475569}
+  .nvc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.nvc-acts .nvc-opt{width:auto;margin:0;border-radius:999px;padding:9px 14px;font-size:13px}
+  .nvc-lp{height:6px;border-radius:9px;background:#f1f5f9;overflow:hidden;margin-top:8px;max-width:360px}.nvc-lp i{display:block;height:100%;background:var(--primary,#ea580c)}
+  .nvc-share{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;cursor:pointer;color:#334155;margin-top:10px}
+  .nvc-rev{border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px}
+  .nvc-fab:focus-visible,.nvc-pn button:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  #nvcFind{display:none}
+  @media (max-width:767px){
+    #nvcFind{display:inline-flex}.nvc-fab span.t{display:none}body{padding-bottom:64px}
+    header .max-w-7xl{padding-top:8px}#brandLogoBox{width:36px!important;height:36px!important;font-size:13px!important}
+    #stageGroupTabs{margin-top:8px;gap:6px}#stageGroupTabs>button{padding:7px 10px}
+    #rewardBadgeContainer,#nvcStreak,#openPlacementBtn{white-space:nowrap}#openPlacementBtn{padding:8px 11px}
+    #openPlacementBtn span::first-letter{text-transform:uppercase}#openPlacementBtn span{display:inline-block}#openPlacementBtn .w{display:none!important}
+    #openPlacementBtn svg,#openPlacementBtn i,#fxToggleBtn,#nvcStreak .t,#openPlacementBtn .w{display:none}
+    #heroPillars{display:none!important}#heroIllustration{height:150px}#heroSection .h-52{height:150px}
+    .nvc-today{grid-template-columns:auto 1fr;padding:12px 14px}.nvc-acts{grid-column:1/-1;justify-content:stretch}.nvc-acts .nvc-btn,.nvc-acts .nvc-opt{flex:1 1 auto;text-align:center;white-space:nowrap;padding:10px 10px;font-size:13px}
+    .nvc-tabs{flex-wrap:nowrap;overflow-x:auto}.nvc-tab{white-space:nowrap;flex:none;padding:9px 13px}
+    .text-\\[10px\\],.text-\\[11px\\]{font-size:12px!important}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}`;
 
   let curTab = 'review', rv = null;
   function el(tag, attrs, html) { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html != null) e.innerHTML = html; return e; }
@@ -393,25 +442,86 @@
     const box = document.getElementById('rewardBadgeContainer');
     if (!chip && box && box.parentNode) { chip = el('button', { id: 'nvcStreak', type: 'button', className: 'nvc-chip', title: 'Chuỗi ngày học liên tiếp' }); chip.onclick = () => openPanel('badges'); box.parentNode.insertBefore(chip, box.nextSibling); }
     const alive = s.last && dayNum(today()) - dayNum(s.last) <= 1;
-    if (chip) chip.innerHTML = '🔥 ' + (alive ? s.count : 0) + ' ngày';
+    if (chip) chip.innerHTML = '🔥 ' + (alive ? s.count : 0) + '<span class="t">&nbsp;ngày</span>';
     const fab = document.getElementById('nvcFab'); if (fab) fab.querySelector('b').textContent = srs.due().length;
   }
   function openPanel(tab) {
-    curTab = tab || curTab; let ov = document.getElementById('nvcOv');
+    if (tab !== 'exam') stopExam(); curTab = tab || curTab; let ov = document.getElementById('nvcOv');
     if (!ov) { ov = el('div', { id: 'nvcOv', className: 'nvc-ov' }); ov.onclick = e => { if (e.target === ov) closePanel(); }; document.body.appendChild(ov); }
-    const tabs = [['review', '🔁 Ôn hôm nay'], ['pron', '🎤 Phát âm'], ['badges', '🏅 Huy hiệu'], ['report', '📊 Báo cáo phụ huynh'], ['sheet', '🖨️ Phiếu bài tập'], ['ielts', '📝 Chấm IELTS'], ['backup', '💾 Sao lưu']];
+    const tabs = [['review', '🔁 Ôn hôm nay'], ['pron', '🎤 Phát âm'], ['exam', '⏱️ Thi thử'], ['badges', '🏅 Huy hiệu'], ['report', '📊 Báo cáo phụ huynh'], ['sheet', '🖨️ Phiếu bài tập'], ['ielts', '📝 Chấm IELTS'], ['backup', '💾 Sao lưu']];
     ov.innerHTML = '<div class="nvc-pn" role="dialog" aria-modal="true"><div class="nvc-hd"><h3>Góc luyện tập Ngân Vương</h3><button class="nvc-x" aria-label="Đóng" onclick="NVC.close()">×</button></div><div class="nvc-tabs">' +
       tabs.map(t => '<button type="button" class="nvc-tab' + (t[0] === curTab ? ' on' : '') + '" onclick="NVC.open(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div><div class="nvc-bd" id="nvcBd"></div></div>';
-    ov.style.display = 'flex'; ({ review: tReview, pron: tPron, badges: tBadges, report: tReport, sheet: tSheet, ielts: tIelts, backup: tBackup }[curTab])();
+    ov.style.display = 'flex'; ({ review: tReview, pron: tPron, exam: tExam, badges: tBadges, report: tReport, sheet: tSheet, ielts: tIelts, backup: tBackup }[curTab])();
   }
-  function closePanel() { const ov = document.getElementById('nvcOv'); if (ov) ov.style.display = 'none'; renderChip(); }
+  function closePanel() { stopExam(); const ov = document.getElementById('nvcOv'); if (ov) ov.style.display = 'none'; renderChip(); renderToday(); }
   const bd = () => document.getElementById('nvcBd');
 
+  // ---- HÔM NAY, NHỚ BÀI ĐANG HỌC, LINK RIÊNG TỪNG BÀI
+  const GOAL = 20; let ready = false;
+  const lessonUrl = () => location.origin + location.pathname + '#' + state.currentLevelId + '/' + (state.selectedUnitIndex + 1);
+  function remember() {
+    if (!ready) return; const lv = state.currentLevelId, ui = state.selectedUnitIndex;
+    LS.set('nvc_last', { lv, ui }); const h = '#' + lv + '/' + (ui + 1); if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
+    const strip = document.getElementById('levelSelectorStrip'), i = LEVELS_DATA.findIndex(l => l.id === lv), b = strip && strip.children[i];
+    if (b) strip.scrollLeft = b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2;
+  }
+  function goTo(lv, ui) {
+    const l = LEVELS_DATA.find(x => x.id === lv); if (!l) return false;
+    if (state.currentLevelId !== lv) selectLevel(lv); if (ui > 0 && ui < l.unitsDetailed.length) selectUnitPill(ui); return true;
+  }
+  function fromHash() { const m = location.hash.match(/^#([a-z0-9_]+)\/(\d+)$/i); return m ? { lv: m[1], ui: +m[2] - 1 } : null; }
+  function renderToday() {
+    const box = document.getElementById('nvcToday'); if (!box || !ready) return;
+    const x = stats.get().log[today()] || { q: 0, r: 0, p: 0 }, n = x.q + x.r + x.p, pct = Math.min(100, Math.round(n / GOAL * 100));
+    const l = getCurrentLevel(), u = getCurrentUnit(l), due = srs.due().length, tot = l.unitsDetailed.length;
+    const done = l.unitsDetailed.filter((_, i) => state.completedItems[l.id + '_u' + i + '_done']).length;
+    box.innerHTML = '<div class="nvc-ring" style="background:conic-gradient(var(--primary,#ea580c) ' + pct + '%,#f1f5f9 0)"><span>' + (pct >= 100 ? '✓' : n + '/' + GOAL) + '</span></div>' +
+      '<div style="min-width:0"><h2>' + esc(l.shortName) + ' • ' + esc(u.title) + '</h2><p>' + (pct >= 100 ? 'Đạt mục tiêu hôm nay.' : 'Mục tiêu hôm nay: ' + GOAL + ' lượt luyện.') + ' Đã luyện ' + done + '/' + tot + ' bài' + (due ? ', <b>' + due + ' từ cần ôn</b>' : '') + '.</p><div class="nvc-lp"><i style="width:' + Math.round(done / tot * 100) + '%"></i></div></div>' +
+      '<div class="nvc-acts"><button type="button" class="nvc-btn" onclick="NVC.open(\'review\')">' + (due ? 'Ôn ' + due + ' từ' : 'Học từ mới') + '</button><button type="button" class="nvc-opt" onclick="NVC.toQuiz()">Làm câu đố</button><button type="button" class="nvc-opt" onclick="NVC.share()">Gửi bài này</button></div>';
+  }
+
+  // ---- THI THỬ
+  let ex = null; const semName = x => x === 'HK1' ? 'Học kỳ 1' : x === 'HK2' ? 'Học kỳ 2' : x;
+  function stopExam() { if (ex && ex.iv) { clearInterval(ex.iv); ex.iv = null; } if (ex && !ex.over) ex = null; }
+  function tExam() {
+    if (ex && ex.over) return examResult(); if (ex) return examQ();
+    const l = getCurrentLevel(), sems = [...new Set(l.unitsDetailed.map(u => u.semester))], h = LS.get('nvc_exams', []).filter(e => e.lv === l.id).slice(-5).reverse();
+    bd().innerHTML = '<div class="nvc-big">Thi thử ' + esc(l.shortName) + '</div><p class="nvc-muted">20 câu trộn từ nhiều bài, làm trong 20 phút. Đáp án chỉ hiện sau khi nộp, từ làm sai được đưa vào phần ôn.</p><div class="nvc-grid">' +
+      sems.concat(sems.length > 1 ? ['Cả chương trình'] : []).map(x => '<button type="button" class="nvc-opt" onclick="NVC.examStart(\'' + esc(jsq(x)) + '\')">' + esc(semName(x)) + '</button>').join('') + '</div>' +
+      (h.length ? '<p class="nvc-muted" style="margin-top:14px">Các lần thi gần đây</p><ul class="nvc-list">' + h.map(e => '<li>' + esc(e.date) + ' • ' + esc(semName(e.sem)) + ': <b>' + e.score + '/10</b></li>').join('') + '</ul>' : '');
+  }
+  function examStart(sem) {
+    const l = getCurrentLevel(), seed = 'ex' + Date.now(), r = rng(seed); let pool = [];
+    l.unitsDetailed.forEach((u, i) => { if (u.semester !== sem && sem !== 'Cả chương trình') return; pool.push(shuffle(makeQuiz(l, i, seed + i).filter(q => !q.unitOnly).map(q => Object.assign({ ui: i }, q)), r)); });
+    pool = shuffle(pool, r); const qs = [], seen = new Set();
+    for (let k = 0; qs.length < 20 && k < 14; k++) for (const p of pool) { const q = p[k]; if (q && qs.length < 20 && !seen.has(q.word)) { seen.add(q.word); qs.push(q); } }
+    ex = { l, sem, qs, a: Array(qs.length).fill(null), i: 0, end: Date.now() + 20 * 60000, over: false };
+    ex.iv = setInterval(() => { const t = document.getElementById('nvcClock'); const left = Math.max(0, Math.round((ex.end - Date.now()) / 1000)); if (t) t.textContent = formatMMSS(left); if (!left) examEnd(); }, 500);
+    examQ();
+  }
+  function examQ() {
+    const q = ex.qs[ex.i], n = ex.qs.length, left = ex.a.filter(x => x === null).length;
+    bd().innerHTML = '<div class="nvc-row"><span>Câu ' + (ex.i + 1) + '/' + n + '</span><span id="nvcClock" style="font-variant-numeric:tabular-nums">' + formatMMSS(Math.max(0, Math.round((ex.end - Date.now()) / 1000))) + '</span></div><div class="nvc-prog"><i style="width:' + Math.round((n - left) / n * 100) + '%"></i></div><div class="nvc-q">' + q.q + '</div>' +
+      q.options.map((o, i) => '<button type="button" class="nvc-opt"' + (ex.a[ex.i] === i ? ' style="border-color:var(--primary,#ea580c);background:var(--primary-soft,#fff7ed)"' : '') + ' onclick="NVC.examPick(' + i + ')">' + o + '</button>').join('') +
+      '<div class="nvc-row" style="margin-top:12px"><button type="button" class="nvc-opt" style="width:auto" onclick="NVC.examGo(-1)">Câu trước</button>' + (ex.i === n - 1 || !left ? '<button type="button" class="nvc-btn" onclick="NVC.examEnd()">Nộp bài' + (left ? ' (còn ' + left + ' câu trống)' : '') + '</button>' : '<button type="button" class="nvc-btn" onclick="NVC.examGo(1)">Câu sau</button>') + '</div>';
+  }
+  function examEnd() {
+    if (!ex || ex.over) return; clearInterval(ex.iv); ex.iv = null; ex.over = true; ex.right = 0;
+    ex.qs.forEach((q, i) => { const ok = ex.a[i] === q.ans; if (ok) ex.right++; if (ex.a[i] === null) return; stats.quiz(ok); const v = ex.l.unitsDetailed[q.ui].vocab.find(x => x.word === q.word); if (v) srs.grade(ex.l.id, q.ui, v, ok ? 'good' : 'again', true); });
+    ex.score = Math.round(ex.right / ex.qs.length * 100) / 10; const h = LS.get('nvc_exams', []); h.push({ date: today(), lv: ex.l.id, sem: ex.sem, score: ex.score }); LS.set('nvc_exams', h.slice(-60));
+    streak.touch(); if (ex.score >= 8) badges.award('exam8'); playTone('success'); if (curTab === 'exam' && bd()) examResult();
+  }
+  function examResult() {
+    const bad = ex.qs.map((q, i) => ({ q, a: ex.a[i] })).filter(x => x.a !== x.q.ans);
+    bd().innerHTML = '<div class="nvc-card"><div class="nvc-word">' + ex.score + '/10</div><p>Đúng ' + ex.right + '/' + ex.qs.length + ' câu • ' + esc(ex.l.shortName) + ' • ' + esc(semName(ex.sem)) + '</p><button type="button" class="nvc-btn" onclick="NVC.examNew()">Thi lại đề khác</button></div>' +
+      (bad.length ? '<p class="nvc-muted">Câu cần xem lại:</p>' + bad.map(x => '<div class="nvc-rev"><b>' + x.q.q + '</b><br>' + (x.a === null ? '<span class="nvc-muted">Bỏ trống</span>' : '✗ ' + x.q.options[x.a]) + '<br>✓ ' + x.q.options[x.q.ans] + '<div class="nvc-muted">' + x.q.explain + '</div></div>').join('') : '<p>Không sai câu nào.</p>');
+  }
+
   function tReview() {
-    srs.seed(state.currentLevelId, state.selectedUnitIndex);
-    const due = srs.due(); if (!rv || rv.done) rv = { list: due.slice(0, 20), i: 0, show: false, done: false, ok: 0 };
-    if (!rv.list.length) { bd().innerHTML = '<div class="nvc-card"><div class="nvc-em">🎉</div><div class="nvc-big">Hôm nay đã ôn xong!</div><p class="nvc-muted">Từ của các bài bạn đã mở sẽ tự quay lại theo lịch 1 → 3 → 7 → 14 → 30 ngày. Câu đố làm sai sẽ được đưa vào ôn ngay.</p><label class="nvc-muted"><input type="checkbox" ' + (LS.get('nvc_slow', getCurrentLevel().stageGroup === 'primary') ? 'checked' : '') + ' onchange="NVC.slow(this.checked)"> Đọc chậm cho bé</label></div>'; return; }
-    if (rv.i >= rv.list.length) { rv.done = true; streak.touch(); bd().innerHTML = '<div class="nvc-card"><div class="nvc-em">⭐</div><div class="nvc-big">Xong ' + rv.list.length + ' thẻ!</div><p>Nhớ ' + rv.ok + '/' + rv.list.length + ' thẻ. Hẹn gặp lại ngày mai nhé.</p><button class="nvc-btn" onclick="NVC.open(\'review\')">Tiếp tục</button></div>'; renderChip(); return; }
+    const due = srs.due(); if (!rv || rv.done) rv = { list: due.slice(0, 20), i: 0, show: false, done: false, ok: 0, n: 0 };
+    if (!rv.list.length) { const nw = srs.fresh(state.currentLevelId, state.selectedUnitIndex).length, u = getCurrentUnit(getCurrentLevel());
+      bd().innerHTML = '<div class="nvc-card"><div class="nvc-em">' + (nw ? '🌱' : '🎉') + '</div><div class="nvc-big">' + (nw ? 'Học ' + nw + ' từ mới của bài này' : 'Hôm nay đã ôn xong!') + '</div><p class="nvc-muted">' + esc(getCurrentLevel().shortName) + ' • ' + esc(u.title) + '</p>' + (nw ? '<button class="nvc-btn" onclick="NVC.learnNew()">Bắt đầu</button>' : '<button class="nvc-btn" onclick="NVC.nextUnit()">Sang bài tiếp theo</button>') + '<p class="nvc-muted" style="margin-top:12px">Từ đã học tự quay lại sau 1, 3, 7, 14 và 30 ngày. Từ làm sai quay lại ngay.</p><label class="nvc-muted"><input type="checkbox" ' + (LS.get('nvc_slow', getCurrentLevel().stageGroup === 'primary') ? 'checked' : '') + ' onchange="NVC.slow(this.checked)"> Đọc chậm cho bé</label></div>'; return; }
+    if (rv.i >= rv.list.length) { rv.done = true; streak.touch(); bd().innerHTML = '<div class="nvc-card"><div class="nvc-em">⭐</div><div class="nvc-big">Xong ' + rv.n + ' thẻ!</div><p>Nhớ ngay ' + rv.ok + '/' + rv.n + ' thẻ. Hẹn gặp lại ngày mai nhé.</p><button class="nvc-btn" onclick="NVC.open(\'review\')">Tiếp tục</button></div>'; renderChip(); return; }
     const it = srs.lookup(rv.list[rv.i]); if (!it) { rv.i++; return tReview(); }
     const v = it.v;
     bd().innerHTML = '<div class="nvc-row"><span>Thẻ ' + (rv.i + 1) + '/' + rv.list.length + ' • ' + esc(it.level.shortName || '') + ' ' + esc(it.unit.code) + '</span><span>Còn ' + due.length + ' thẻ đến hạn</span></div><div class="nvc-prog"><i style="width:' + Math.round(rv.i / rv.list.length * 100) + '%"></i></div>' +
@@ -425,9 +535,9 @@
   function tPron() {
     const lvl = getCurrentLevel(), u = getCurrentUnit(lvl), v = u.vocab[pr.i % u.vocab.length];
     const st = stats.get();
-    bd().innerHTML = '<p class="nvc-muted">Bài: <b>' + esc(u.code) + ' — ' + esc(u.title) + '</b>. Bấm 🔊 nghe mẫu, rồi 🎤 đọc to. Máy chấm độ giống (Chrome trên máy tính hoặc Android).</p>' +
+    bd().innerHTML = '<p class="nvc-muted">Bài: <b>' + esc(u.code) + ' — ' + esc(u.title) + '</b>. Bấm 🔊 nghe mẫu, rồi 🎤 đọc to. Máy nào không chấm được thì dùng Ghi âm và nghe lại để tự so với mẫu.</p>' +
       '<div class="nvc-card"><div class="nvc-em">' + esc(v.emoji) + '</div><div class="nvc-word">' + esc(v.word) + '</div><div class="nvc-muted">' + esc(v.ipa) + ' — ' + esc(v.vi) + '</div><p><i>' + esc(v.ex) + '</i></p>' +
-      '<div class="nvc-grid"><button class="nvc-opt" onclick="speakEnglish(\'' + esc(jsq(v.word)) + '\')">🔊 Nghe từ</button><button class="nvc-opt" onclick="speakEnglish(\'' + esc(jsq(v.ex)) + '\')">🔊 Nghe câu</button><button class="nvc-btn" onclick="NVC.say(\'' + esc(jsq(v.word)) + '\',\'nvcPr\')">🎤 Đọc từ</button><button class="nvc-btn" onclick="NVC.say(\'' + esc(jsq(v.ex)) + '\',\'nvcPr\')">🎤 Đọc câu</button></div>' +
+      '<div class="nvc-grid"><button class="nvc-opt" onclick="speakEnglish(\'' + esc(jsq(v.word)) + '\')">🔊 Nghe từ</button><button class="nvc-opt" onclick="speakEnglish(\'' + esc(jsq(v.ex)) + '\')">🔊 Nghe câu</button><button class="nvc-btn" onclick="NVC.say(\'' + esc(jsq(v.word)) + '\',\'nvcPr\')">🎤 Đọc từ</button><button class="nvc-btn" onclick="NVC.say(\'' + esc(jsq(v.ex)) + '\',\'nvcPr\')">🎤 Đọc câu</button><button class="nvc-opt" onclick="NVC.record(\'nvcPr\')">⏺️ Ghi âm và nghe lại</button></div>' +
       '<div id="nvcPr" class="nvc-big" style="margin-top:12px;font-size:16px"></div></div><div class="nvc-row"><button class="nvc-opt" style="width:auto" onclick="NVC.pr(-1)">← Từ trước</button><span>' + (pr.i % u.vocab.length + 1) + '/' + u.vocab.length + ' • Đạt ' + st.pronGood + '/' + st.pron + ' lần</span><button class="nvc-opt" style="width:auto" onclick="NVC.pr(1)">Từ sau →</button></div>';
   }
   function tBadges() {
@@ -439,16 +549,17 @@
   function reportData() {
     const st = stats.get(), s = streak.get(), d = srs.all(); const t = dayNum(today());
     const week = []; for (let i = 6; i >= 0; i--) { const dt = new Date(Date.now() - i * 86400000); const k = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); const x = st.log[k] || { q: 0, r: 0, p: 0 }; week.push({ k: k.slice(5), n: x.q + x.r + x.p }); }
-    const keys = Object.keys(d); const mastered = keys.filter(k => d[k].box >= 3).length;
+    const keys = Object.keys(d).filter(k => d[k].seen > 0); const mastered = keys.filter(k => d[k].box >= 3).length;
     const weak = srs.weak(8).map(k => srs.lookup(k)).filter(Boolean);
     const pl = LS.get('nvc_placement', null);
     return { st, s, week, words: keys.length, mastered, weak, pl, acc: st.quizTotal ? Math.round(st.quizRight / st.quizTotal * 100) : 0, active: week.filter(w => w.n > 0).length, stars: state.starsEarned, xp: state.xpEarned };
   }
   function tReport() {
     badges.award('report'); const r = reportData(); const mx = Math.max(1, ...r.week.map(w => w.n));
-    bd().innerHTML = '<div class="nvc-stat"><div>Ngày học tuần này<b>' + r.active + '/7</b></div><div>Độ chính xác câu đố<b>' + r.acc + '%</b></div><div>Từ đã gặp<b>' + r.words + '</b></div><div>Từ đã thuộc<b>' + r.mastered + '</b></div><div>⭐ Sao / ⚡ XP<b>' + r.stars + ' / ' + r.xp + '</b></div><div>🔥 Chuỗi ngày<b>' + r.s.count + '</b></div></div>' +
+    bd().innerHTML = '<div class="nvc-stat"><div>Ngày học tuần này<b>' + r.active + '/7</b></div><div>Độ chính xác câu đố<b>' + r.acc + '%</b></div><div>Từ đã luyện<b>' + r.words + '</b></div><div>Từ đã thuộc<b>' + r.mastered + '</b></div><div>⭐ Sao / ⚡ XP<b>' + r.stars + ' / ' + r.xp + '</b></div><div>🔥 Chuỗi ngày<b>' + r.s.count + '</b></div></div>' +
       '<p class="nvc-muted">Hoạt động 7 ngày gần nhất (câu đố + thẻ ôn + lượt phát âm):</p><div class="nvc-bars">' + r.week.map(w => '<div><span style="width:44px">' + w.k + '</span><i style="width:' + Math.round(w.n / mx * 70) + '%"></i><span>' + w.n + '</span></div>').join('') + '</div>' +
       '<p class="nvc-muted" style="margin-top:10px">Từ hay sai cần ôn thêm:</p><ul class="nvc-list">' + (r.weak.length ? r.weak.map(x => '<li>' + esc(x.v.emoji) + ' <b>' + esc(x.v.word) + '</b> — ' + esc(x.v.vi) + ' <span class="nvc-muted">(' + esc(x.level.shortName || '') + ' ' + esc(x.unit.code) + ')</span></li>').join('') : '<li class="nvc-muted">Chưa có từ sai — tuyệt vời!</li>') + '</ul>' +
+      (LS.get('nvc_exams', []).length ? '<p class="nvc-muted">Thi thử gần nhất: ' + LS.get('nvc_exams', []).slice(-3).reverse().map(e => esc((LEVELS_DATA.find(l => l.id === e.lv) || {}).shortName || '') + ' ' + esc(semName(e.sem)) + ' <b>' + e.score + '/10</b>').join(', ') + '.</p>' : '') +
       (r.pl ? '<p class="nvc-muted">Kết quả xếp lớp gần nhất (' + r.pl.date + '): ' + esc(r.pl.level) + ' — đúng ' + r.pl.right + '/' + r.pl.total + '.</p>' : '') +
       '<div class="nvc-grid"><button class="nvc-btn" onclick="NVC.reportPng()">⬇️ Tải ảnh báo cáo (gửi Zalo)</button><button class="nvc-opt" onclick="NVC.open(\'review\')">Bắt đầu ôn các từ yếu</button></div>';
   }
@@ -458,7 +569,7 @@
     g.fillStyle = '#fff'; g.font = 'bold 54px Segoe UI, Arial'; g.fillText('Ngân Vương Class', 60, 90); g.font = '32px Segoe UI, Arial'; g.fillText('Báo cáo học tập tuần • ' + new Date().toLocaleDateString('vi-VN'), 60, 140);
     const box = (x, y, label, val) => { g.fillStyle = '#fff'; g.fillRect(x, y, 300, 150); g.strokeStyle = '#fed7aa'; g.lineWidth = 3; g.strokeRect(x, y, 300, 150); g.fillStyle = '#64748b'; g.font = '28px Segoe UI, Arial'; g.fillText(label, x + 24, y + 50); g.fillStyle = '#1e293b'; g.font = 'bold 56px Segoe UI, Arial'; g.fillText(String(val), x + 24, y + 120); };
     box(60, 220, 'Ngày học / 7', r.active); box(390, 220, 'Chính xác', r.acc + '%'); box(720, 220, 'Chuỗi ngày', r.s.count);
-    box(60, 400, 'Từ đã gặp', r.words); box(390, 400, 'Từ đã thuộc', r.mastered); box(720, 400, 'Sao / XP', r.stars + '/' + r.xp);
+    box(60, 400, 'Từ đã luyện', r.words); box(390, 400, 'Từ đã thuộc', r.mastered); box(720, 400, 'Sao / XP', r.stars + '/' + r.xp);
     g.fillStyle = '#1e293b'; g.font = 'bold 34px Segoe UI, Arial'; g.fillText('Hoạt động 7 ngày', 60, 620); const mx = Math.max(1, ...r.week.map(w => w.n));
     r.week.forEach((w, i) => { const h = Math.round(w.n / mx * 200); g.fillStyle = '#ea580c'; g.fillRect(80 + i * 135, 860 - h, 80, h); g.fillStyle = '#64748b'; g.font = '24px Segoe UI, Arial'; g.fillText(w.k, 78 + i * 135, 900); g.fillText(String(w.n), 100 + i * 135, 850 - h); });
     g.fillStyle = '#1e293b'; g.font = 'bold 34px Segoe UI, Arial'; g.fillText('Từ cần ôn thêm', 60, 980); g.font = '30px Segoe UI, Arial';
@@ -484,15 +595,26 @@
   }
 
   // ---------------------------------------------------------------- 8. PUBLIC API
-  window.NVC = {
+  window.NVC = { _ok: i => P.cur.opts[i] && P.cur.opts[i].ok,
     srs, streak, stats, badges, open: openPanel, close: closePanel,
-    resetQuiz() { const k = getUnitKey() + '_q'; Object.keys(state.quizSelections).forEach(x => { if (x.startsWith(k)) delete state.quizSelections[x]; }); const lvl = getCurrentLevel(); document.getElementById('activityColumn').innerHTML = renderStageActivityColumn(lvl, getCurrentUnit(lvl)); refreshIcons(); },
+    resetQuiz() { const qk = state.currentLevelId + '_' + state.selectedUnitIndex; quizTry[qk] = (quizTry[qk] || 0) + 1; delete quizCache[qk]; const k = getUnitKey() + '_q'; Object.keys(state.quizSelections).forEach(x => { if (x.startsWith(k)) delete state.quizSelections[x]; }); const lvl = getCurrentLevel(); document.getElementById('activityColumn').innerHTML = renderStageActivityColumn(lvl, getCurrentUnit(lvl)); refreshIcons(); },
     pStart(b) { P.branch = b; P.tier = PB[b].start; P.asked = 0; P.used = {}; P.log = []; pRender(); },
     pAnswer(i) { const ok = P.cur.opts[i].ok; playTone(ok ? 'success' : 'tap'); P.log.push({ tier: P.tier, ok }); P.asked++; const n = PB[P.branch].tiers.length; P.tier = ok ? Math.min(n - 1, P.tier + 1) : Math.max(0, P.tier - 1); pRender(); },
     rvShow() { rv.show = true; tReview(); },
-    rv(res) { const it = srs.lookup(rv.list[rv.i]); if (it) srs.grade(it.lv, it.ui, it.v, res); if (res === 'good') rv.ok++; playTone(res === 'good' ? 'success' : 'tap'); rv.i++; rv.show = false; tReview(); },
+    rv(res) { const it = srs.lookup(rv.list[rv.i]); if (it) srs.grade(it.lv, it.ui, it.v, res); const again = rv.list.indexOf(rv.list[rv.i]) < rv.i; if (!again) { rv.n++; if (res === 'good') rv.ok++; } if (res === 'again') rv.list.push(rv.list[rv.i]); playTone(res === 'good' ? 'success' : 'tap'); rv.i++; rv.show = false; tReview(); },
+    learnNew() { rv = { list: srs.fresh(state.currentLevelId, state.selectedUnitIndex), i: 0, show: false, done: false, ok: 0, n: 0 }; tReview(); },
+    nextUnit() { closePanel(); stepUnit(1); },
     slow(v) { LS.set('nvc_slow', !!v); },
     say(target, outId) { const o = document.getElementById(outId); if (o) o.textContent = '🎙️ Đang nghe…'; listen(target, res => { const o2 = document.getElementById(outId); if (!o2) return; if (res.error) { o2.textContent = res.error; return; } const good = res.score >= 75; stats.pron(good); streak.touch(); playTone(good ? 'success' : 'tap'); o2.innerHTML = (good ? '✅ ' : '🔁 ') + res.score + '% — máy nghe: "' + esc(res.heard) + '"' + (good ? '' : ' • Nghe mẫu và thử lại nhé!'); }); },
+    examStart, examEnd, examNew() { ex = null; tExam(); }, examPick(i) { ex.a[ex.i] = i; if (ex.i < ex.qs.length - 1) ex.i++; examQ(); }, examGo(d) { ex.i = Math.max(0, Math.min(ex.qs.length - 1, ex.i + d)); examQ(); },
+    toQuiz() { if (state.activeWorkspaceTab !== 'learn') switchWorkspaceTab('learn'); const q = document.querySelector('.nvc-quizbar'); if (q) q.parentNode.scrollIntoView({ behavior: 'smooth', block: 'start' }); else openPanel('exam'); },
+    share() { const u = getCurrentUnit(getCurrentLevel()), url = lessonUrl(), title = 'Ngân Vương Class: ' + getCurrentLevel().shortName + ' ' + u.title;
+      if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title, text: title, url }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('Đã sao chép link bài học', '🔗'), () => showToast(url, '🔗')); else showToast(url, '🔗'); },
+    record(outId) { const o = document.getElementById(outId); if (NVC._rec) { NVC._rec.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { o.textContent = 'Thiết bị này không ghi âm được.'; return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(st => { const mr = new MediaRecorder(st), ch = []; NVC._rec = mr; mr.ondataavailable = e => ch.push(e.data);
+        mr.onstop = () => { NVC._rec = null; st.getTracks().forEach(t => t.stop()); const o2 = document.getElementById(outId); if (!o2) return; o2.innerHTML = 'Nghe lại giọng của em: '; const a = el('audio', { controls: true, src: URL.createObjectURL(new Blob(ch, { type: mr.mimeType })) }); a.style.cssText = 'width:100%;margin-top:6px'; o2.appendChild(a); };
+        mr.start(); setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 8000); o.textContent = 'Đang ghi âm, bấm lần nữa để dừng.'; }, () => { o.textContent = 'Bạn cần cho phép dùng micro.'; }); },
     pr(d) { pr.i = Math.max(0, pr.i + d); tPron(); },
     reportPng, ws() { worksheet(getCurrentLevel(), +document.getElementById('nvcWsU').value); },
     score() { const k = document.getElementById('nvcK').value, t = document.getElementById('nvcTa').value.trim(); const out = document.getElementById('nvcSc'); if (t.split(/\s+/).length < 20) { out.innerHTML = '<p style="color:#b91c1c">Bài quá ngắn để chấm (cần ít nhất 20 từ).</p>'; return; }
@@ -512,14 +634,30 @@
 
   // ---------------------------------------------------------------- 9. BOOT
   const _raw = window.renderActiveWorkspace;
-  window.renderActiveWorkspace = function () { const r = _raw.apply(this, arguments); try { srs.seed(state.currentLevelId, state.selectedUnitIndex); renderChip(); } catch (e) {} return r; };
+  function needChart() { if (window.Chart || needChart.p) return; needChart.p = true; const s = el('script', { src: 'lib/chart.js?v=3' }); s.onload = () => { if (state.activeWorkspaceTab === 'roadmap') renderRoadmapWorkspace(); }; document.head.appendChild(s); }
+  window.renderActiveWorkspace = function () { if (state.activeWorkspaceTab === 'roadmap') needChart(); const r = _raw.apply(this, arguments); try { remember(); renderChip(); renderToday(); } catch (e) {} return r; };
   function boot() {
     document.head.appendChild(el('style', {}, css));
     const fab = el('button', { id: 'nvcFab', type: 'button', className: 'nvc-fab' }, '🧰 <span class="t">Góc luyện tập</span> <b>0</b>'); fab.onclick = () => openPanel('review'); document.body.appendChild(fab);
     renderChip();
-    // cập nhật số liệu tĩnh
+    const main = document.querySelector('main'); if (main) main.insertBefore(el('section', { id: 'nvcToday', className: 'nvc-today' }), main.firstChild);
+    const snd = document.getElementById('soundToggleBtn'); snd.setAttribute('aria-label', 'Bật hoặc tắt âm thanh'); document.getElementById('fxToggleBtn').setAttribute('aria-label', 'Bật hoặc tắt hiệu ứng');
+    const fd = el('button', { id: 'nvcFind', type: 'button', className: snd.className, title: 'Tìm bài' }, '<i data-lucide="search" class="w-4 h-4"></i>'); fd.setAttribute('aria-label', 'Tìm bài'); fd.onclick = () => openCommandPalette(); snd.parentNode.insertBefore(fd, snd);
+    // khi cuộn chỉ giữ lại thanh chọn lớp, phần đầu trang trôi lên
+    const hd = document.querySelector('header'), strip = document.getElementById('levelSelectorStrip');
+    const pin = () => { hd.style.top = -Math.max(0, strip.getBoundingClientRect().top - hd.getBoundingClientRect().top - 8) + 'px'; };
+    if (window.ResizeObserver) new ResizeObserver(pin).observe(hd); pin(); document.documentElement.style.scrollPaddingTop = '64px';
+    document.querySelector('#openPlacementBtn span').innerHTML = '<span class="w">Kiểm tra </span>xếp lớp';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) state.visualFxEnabled = false;
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) { if (/951 Thẻ/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace('951 Thẻ', TOTAL_CARDS.toLocaleString('vi-VN') + ' Thẻ'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  boot();
+  function start() {
+    ready = true; const h = fromHash(), last = LS.get('nvc_last', null);
+    if (!(h && goTo(h.lv, h.ui)) && last) goTo(last.lv, last.ui);
+    remember(); renderToday(); renderChip(); refreshIcons();
+  }
+  document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); if (document.readyState === 'complete') start();
+  window.addEventListener('hashchange', () => { const h = fromHash(); if (h && (h.lv !== state.currentLevelId || h.ui !== state.selectedUnitIndex)) goTo(h.lv, h.ui); });
 })();
