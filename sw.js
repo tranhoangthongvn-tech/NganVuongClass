@@ -1,6 +1,6 @@
-const CACHE = 'nvc-v3';
+const CACHE = 'nvc-v4';
 const CORE = [
-  './', 'index.html', 'styles.css?v=1', 'app.js?v=1', 'vocab-pro.js?v=3', 'pro.js?v=3', 'lib/icons.js?v=3', 'lib/confetti.js?v=3', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css?v=1', 'app.js?v=1', 'vocab-pro.js?v=3', 'pro.js?v=4', 'lib/icons.js?v=3', 'lib/confetti.js?v=3', 'manifest.webmanifest',
   'assets/hero_primary.webp', 'assets/kids_mascot.webp', 'icons/icon-192.png'
 ];
 const HOME = new URL('./', self.registration.scope).pathname;

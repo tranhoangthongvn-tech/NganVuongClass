@@ -75,7 +75,20 @@
   });
 
   // ---------------------------------------------------------------- 2. QUESTION BANK
-  const quizCache = {}, quizTry = {};
+  // nhớ câu đã làm để tải lại trang không mất bài; đổi QV khi sửa từ vựng hoặc cách sinh câu hỏi
+  const QV = 1, savedQuiz = LS.get('nvc_quiz', null);
+  const quizCache = {}, quizTry = savedQuiz && savedQuiz.v === QV && savedQuiz.t || {};
+  if (savedQuiz && savedQuiz.v === QV) Object.assign(state.quizSelections, savedQuiz.s);
+  const saveQuiz = () => LS.set('nvc_quiz', { v: QV, t: quizTry, s: state.quizSelections });
+  function clearQuiz(lv, ui) {
+    const qk = lv + '_' + ui, k = lv + '_u' + ui + '_q'; quizTry[qk] = (quizTry[qk] || 0) + 1; delete quizCache[qk];
+    Object.keys(state.quizSelections).forEach(x => { if (x.startsWith(k)) delete state.quizSelections[x]; }); saveQuiz();
+  }
+  function quizScore(l, ui) {
+    const qs = getQuizForActiveUnit(l, ui); let done = 0, right = 0;
+    qs.forEach((q, i) => { const c = state.quizSelections[l.id + '_u' + ui + '_q' + i]; if (c !== undefined) { done++; if (c === q.ans) right++; } });
+    return { done, right, total: qs.length };
+  }
   window.getQuizForActiveUnit = function (lvl, uIdx) {
     const key = lvl.id + '_' + uIdx;
     return quizCache[key] || (quizCache[key] = makeQuiz(lvl, uIdx, 'quiz' + key + (quizTry[key] || '')));
@@ -140,12 +153,14 @@
   const _renderQuizBlock = window.renderQuizBlock;
   window.renderQuizBlock = function (lvl, heading) {
     const html = _renderQuizBlock(lvl, heading);
-    const qs = getQuizForActiveUnit(lvl, state.selectedUnitIndex), uKey = getUnitKey();
-    let done = 0, right = 0;
-    qs.forEach((q, i) => { const c = state.quizSelections[uKey + '_q' + i]; if (c !== undefined) { done++; if (c === q.ans) right++; } });
+    const qs = getQuizForActiveUnit(lvl, state.selectedUnitIndex), { done, right } = quizScore(lvl, state.selectedUnitIndex);
     const bar = '<div class="nvc-quizbar"><span>Đã làm <b>' + done + '/' + qs.length + '</b> • Đúng <b>' + right + '</b>' + (done === qs.length ? ' • ' + (right / qs.length >= 0.8 ? '🎉 Xuất sắc!' : '💪 Ôn lại các từ sai trong "Ôn hôm nay"') : '') + '</span><button type="button" onclick="NVC.resetQuiz()">↺ Làm lại</button></div>';
     return html.replace('<div class="space-y-4">', bar + '<div class="space-y-4">');
   };
+  // chuyên đề IELTS trước đây không có câu đố từ vựng
+  const _activity = window.renderStageActivityColumn, _ielts = window.renderIeltsProWorkspace;
+  window.renderStageActivityColumn = (lvl, unit) => lvl.stageGroup === 'ielts' ? renderQuizBlock(lvl, '🧠 Câu đố từ vựng chuyên đề') : _activity(lvl, unit);
+  window.renderIeltsProWorkspace = (lvl, unit) => _ielts(lvl, unit) + '<div id="activityColumn">' + renderStageActivityColumn(lvl, unit) + '</div>';
   const _answerQuiz = window.answerQuiz;
   window.answerQuiz = function (qIdx, oIdx) {
     const lvl = getCurrentLevel(); const q = getQuizForActiveUnit(lvl, state.selectedUnitIndex)[qIdx];
@@ -155,7 +170,7 @@
     if (!already) {
       NVC.stats.quiz(oIdx === q.ans);
       if (q.word) { const v = getCurrentUnit(lvl).vocab.find(x => x.word === q.word); if (v) NVC.srs.grade(lvl.id, state.selectedUnitIndex, v, oIdx === q.ans ? 'good' : 'again', true); }
-      NVC.streak.touch(); renderToday();
+      saveQuiz(); hwRecord(lvl, state.selectedUnitIndex); NVC.streak.touch(); renderToday(); renderHw();
     }
   };
 
@@ -268,7 +283,7 @@
       it.seen++; if (res === 'again') { it.box = 1; it.wrong++; it.due = t; } else { it.box = Math.min(5, it.box + 1); it.due = t + INTERVALS[it.box]; }
       d[k] = it; this.save(d); if (!silent) NVC.stats.reviewed(); },
     due() { const d = this.all(), t = dayNum(today()); return Object.keys(d).filter(k => d[k].seen > 0 && d[k].due <= t).sort((a, b) => d[a].box - d[b].box); },
-    weak(n) { const d = this.all(); return Object.keys(d).filter(k => d[k].wrong > 0).sort((a, b) => d[b].wrong - d[a].wrong).slice(0, n || 10); },
+    weak(n) { const d = this.all(); return Object.keys(d).filter(k => d[k].wrong > 0 && d[k].box < 3).sort((a, b) => d[b].wrong - d[a].wrong).slice(0, n || 10); },
     lookup(k) { const [lv, ui, w] = k.split('|'); const l = LEVELS_DATA.find(x => x.id === lv); if (!l) return null; const u = l.unitsDetailed[+ui]; const v = u && u.vocab.find(x => x.word === w); return v ? { lv, ui: +ui, v, unit: u, level: l } : null; }
   };
 
@@ -421,6 +436,12 @@
   .nvc-rev{border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px}
   .nvc-fab:focus-visible,.nvc-pn button:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
   #nvcFind{display:none}
+  #nvcHw{display:grid;gap:12px}.nvc-hw{background:var(--bg-card,#fff);color:#1e293b;border:2px solid var(--primary,#ea580c);border-radius:22px;padding:14px 18px}.nvc-hw.ok{border-color:#059669}.nvc-hw.late{border-color:#dc2626}
+  .nvc-hw .nvc-row b{font-size:16px;color:#1e293b}.nvc-hw p{margin:6px 0 0;font-size:14px}.nvc-hwu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin-top:10px}
+  .nvc-hwu .nvc-opt{margin:0}.nvc-hwu .nvc-opt span{display:block;font-weight:500}.nvc-hwf{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}.nvc-hwf:empty{display:none}
+  .nvc-hwn{display:grid;gap:4px;font-size:13px;font-weight:600}.nvc-hwn .nvc-sel{font-size:16px;font-weight:500;width:100%}
+  .nvc-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px;max-height:300px;overflow:auto;margin:10px 0}.nvc-pick label{display:flex;gap:10px;align-items:center;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:14px;cursor:pointer}
+  .nvc-pick input{width:18px;height:18px;flex:none;accent-color:var(--primary,#ea580c)}
   @media (max-width:767px){
     #nvcFind{display:inline-flex}.nvc-fab span.t{display:none}body{padding-bottom:64px}
     header .max-w-7xl{padding-top:8px}#brandLogoBox{width:36px!important;height:36px!important;font-size:13px!important}
@@ -446,14 +467,14 @@
     const fab = document.getElementById('nvcFab'); if (fab) fab.querySelector('b').textContent = srs.due().length;
   }
   function openPanel(tab) {
-    if (tab !== 'exam') stopExam(); curTab = tab || curTab; let ov = document.getElementById('nvcOv');
+    curTab = tab || curTab; let ov = document.getElementById('nvcOv');
     if (!ov) { ov = el('div', { id: 'nvcOv', className: 'nvc-ov' }); ov.onclick = e => { if (e.target === ov) closePanel(); }; document.body.appendChild(ov); }
-    const tabs = [['review', '🔁 Ôn hôm nay'], ['pron', '🎤 Phát âm'], ['exam', '⏱️ Thi thử'], ['badges', '🏅 Huy hiệu'], ['report', '📊 Báo cáo phụ huynh'], ['sheet', '🖨️ Phiếu bài tập'], ['ielts', '📝 Chấm IELTS'], ['backup', '💾 Sao lưu']];
+    const tabs = [['review', '🔁 Ôn hôm nay'], ['pron', '🎤 Phát âm'], ['exam', '⏱️ Thi thử'], ['assign', '📬 Cô giao bài'], ['badges', '🏅 Huy hiệu'], ['report', '📊 Báo cáo phụ huynh'], ['sheet', '🖨️ Phiếu bài tập'], ['ielts', '📝 Chấm IELTS'], ['backup', '💾 Sao lưu']];
     ov.innerHTML = '<div class="nvc-pn" role="dialog" aria-modal="true"><div class="nvc-hd"><h3>Góc luyện tập Ngân Vương</h3><button class="nvc-x" aria-label="Đóng" onclick="NVC.close()">×</button></div><div class="nvc-tabs">' +
       tabs.map(t => '<button type="button" class="nvc-tab' + (t[0] === curTab ? ' on' : '') + '" onclick="NVC.open(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div><div class="nvc-bd" id="nvcBd"></div></div>';
-    ov.style.display = 'flex'; ({ review: tReview, pron: tPron, exam: tExam, badges: tBadges, report: tReport, sheet: tSheet, ielts: tIelts, backup: tBackup }[curTab])();
+    ov.style.display = 'flex'; ({ review: tReview, pron: tPron, exam: tExam, assign: tAssign, badges: tBadges, report: tReport, sheet: tSheet, ielts: tIelts, backup: tBackup }[curTab])();
   }
-  function closePanel() { stopExam(); const ov = document.getElementById('nvcOv'); if (ov) ov.style.display = 'none'; renderChip(); renderToday(); }
+  function closePanel() { const ov = document.getElementById('nvcOv'); if (!ov || ov.style.display === 'none') return; ov.style.display = 'none'; if (examOn()) showToast('Bài thi vẫn đang tính giờ. Bấm Góc luyện tập để làm tiếp.', '⏱️'); renderChip(); renderToday(); }
   const bd = () => document.getElementById('nvcBd');
 
   // ---- HÔM NAY, NHỚ BÀI ĐANG HỌC, LINK RIÊNG TỪNG BÀI
@@ -467,7 +488,7 @@
   }
   function goTo(lv, ui) {
     const l = LEVELS_DATA.find(x => x.id === lv); if (!l) return false;
-    if (state.currentLevelId !== lv) selectLevel(lv); if (ui > 0 && ui < l.unitsDetailed.length) selectUnitPill(ui); return true;
+    if (state.currentLevelId !== lv) selectLevel(lv); if (ui >= 0 && ui < l.unitsDetailed.length && ui !== state.selectedUnitIndex) selectUnitPill(ui); return true;
   }
   function fromHash() { const m = location.hash.match(/^#([a-z0-9_]+)\/(\d+)$/i); return m ? { lv: m[1], ui: +m[2] - 1 } : null; }
   function renderToday() {
@@ -480,9 +501,81 @@
       '<div class="nvc-acts"><button type="button" class="nvc-btn" onclick="NVC.open(\'review\')">' + (due ? 'Ôn ' + due + ' từ' : 'Học từ mới') + '</button><button type="button" class="nvc-opt" onclick="NVC.toQuiz()">Làm câu đố</button><button type="button" class="nvc-opt" onclick="NVC.share()">Gửi bài này</button></div>';
   }
 
+  // ---- CÔ GIAO BÀI QUA LINK (không cần máy chủ: đề nằm trong link, kết quả học sinh tự gửi lại)
+  const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const dLabel = s => { const d = new Date(s + 'T00:00:00'); return WD[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const validDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(new Date(s + 'T00:00:00'));
+  const hwAll = () => LS.get('nvc_hw', []);
+  const hwLevel = h => LEVELS_DATA.find(l => l.id === h.lv);
+  function hwParse(hash) {
+    if (!/^#giao=/.test(hash)) return null;
+    const p = new URLSearchParams(hash.slice(1)), [lv, list] = (p.get('giao') || '').split(':'), l = LEVELS_DATA.find(x => x.id === lv); if (!l) return null;
+    const us = [...new Set((list || '').split('.').map(n => parseInt(n, 10) - 1))].filter(i => l.unitsDetailed[i]).slice(0, 10); if (!us.length) return null;
+    const due = validDay(p.get('han')) ? p.get('han') : '', note = (p.get('dan') || '').slice(0, 200);
+    return { id: [lv, us.join('.'), due, note].join('|'), lv, us, due, note, res: {} };
+  }
+  function hwAccept(h) {
+    const all = hwAll(); if (all.some(x => x.id === h.id)) return;
+    h.us.forEach(ui => clearQuiz(h.lv, ui)); // bài giao mới thì làm lại từ đầu
+    LS.set('nvc_hw', [h].concat(all).slice(0, 10));
+  }
+  // giữ kết quả tốt nhất trong các lần làm trọn bài
+  function hwRecord(l, ui) {
+    const sc = quizScore(l, ui); if (sc.done < sc.total) return; const all = hwAll(); let hit = false;
+    all.forEach(h => { if (h.lv !== l.id || !h.us.includes(ui)) return; const o = h.res[ui]; if (!o || sc.right / sc.total > o.right / o.total) { h.res[ui] = { right: sc.right, total: sc.total }; h.sent = false; hit = true; } });
+    if (hit) LS.set('nvc_hw', all);
+  }
+  const hwDone = h => h.us.every(ui => h.res[ui]);
+  function renderHw() {
+    const box = document.getElementById('nvcHw'); if (!box || !ready) return;
+    const list = hwAll().filter(h => !h.hidden && hwLevel(h)); box.style.display = list.length ? '' : 'none';
+    const old = document.getElementById('nvcHwName'), typing = old && document.activeElement === old, name = old ? old.value : LS.get('nvc_name', '');
+    let named = false;
+    box.innerHTML = list.map(h => {
+      const l = hwLevel(h), all = hwDone(h), late = !all && h.due && h.due < today(), n = h.us.filter(ui => h.res[ui]).length;
+      const field = all && !named ? (named = true, '<label class="nvc-hwn">Họ tên của em <input id="nvcHwName" class="nvc-sel" maxlength="60" autocomplete="name" value="' + esc(name) + '"></label>') : '';
+      return '<div class="nvc-hw' + (all ? ' ok' : late ? ' late' : '') + '"><div class="nvc-row"><b>Bài cô Ngân giao • ' + esc(l.shortName) + '</b><span>' + (all ? 'Đã xong' : (late ? 'Quá hạn ' : h.due ? 'Hạn ' : '') + (h.due ? dLabel(h.due) + ' • ' : '') + n + '/' + h.us.length + ' bài') + '</span></div>' +
+        (h.note ? '<p>' + esc(h.note) + '</p>' : '') + '<div class="nvc-hwu">' + h.us.map(ui => { const o = h.res[ui], sc = quizScore(l, ui);
+          return '<button type="button" class="nvc-opt" onclick="NVC.hwGo(\'' + l.id + '\',' + ui + ')">' + (o ? '✅ ' : '') + esc(l.unitsDetailed[ui].title) + '<span class="nvc-muted">' + (o ? 'Đúng ' + o.right + '/' + o.total : sc.done ? 'Đang làm ' + sc.done + '/' + sc.total : sc.total + ' câu') + '</span></button>'; }).join('') + '</div>' +
+        '<div class="nvc-hwf">' + field + (all ? '<button type="button" class="nvc-btn" onclick="NVC.hwSend(' + esc(JSON.stringify(h.id)) + ')">' + (h.sent ? 'Gửi lại kết quả' : 'Gửi kết quả cho cô') + '</button>' : '') + (all || late ? '<button type="button" class="nvc-share" style="margin:0" onclick="NVC.hwHide(' + esc(JSON.stringify(h.id)) + ')">Ẩn bài này</button>' : '') + '</div></div>';
+    }).join('');
+    if (typing) { const i = document.getElementById('nvcHwName'); if (i) i.focus(); }
+  }
+  function hwSend(id) {
+    const all = hwAll(), h = all.find(x => x.id === id); if (!h) return; const inp = document.getElementById('nvcHwName'), name = (inp ? inp.value : LS.get('nvc_name', '')).trim();
+    if (!name) { showToast('Em nhập họ tên trước khi gửi nhé.', '✍️'); if (inp) inp.focus(); return; }
+    LS.set('nvc_name', name); const l = hwLevel(h), d = new Date(); let r = 0, t = 0;
+    const lines = h.us.map(ui => { const o = h.res[ui]; r += o.right; t += o.total; return '- ' + l.unitsDetailed[ui].title + ': đúng ' + o.right + '/' + o.total; });
+    const text = 'Em ' + name + ' nộp bài cô Ngân giao (' + l.shortName + (h.due ? ', hạn ' + dLabel(h.due) : '') + ')\n' + lines.join('\n') + '\nTổng: ' + Math.round(r / t * 100) + '%. Gửi lúc ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + dLabel(today()) + '.';
+    sendText(text, 'Đã sao chép kết quả. Dán vào Zalo gửi cô nhé.', () => { h.sent = true; LS.set('nvc_hw', all); renderHw(); });
+  }
+  function sendText(text, msg, ok) {
+    const done = () => { showToast(msg, '📋'); ok(); }, old = () => { fallbackCopy(text); done(); };
+    const copy = () => { if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, old); else old(); };
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ text }).then(ok, e => { if (e.name !== 'AbortError') copy(); }); return; }
+    copy();
+  }
+  function tAssign() {
+    const l = getCurrentLevel(), d = new Date(); d.setDate(d.getDate() + 3); const iso = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+    bd().innerHTML = '<p class="nvc-muted">Dành cho cô: chọn bài rồi gửi link vào nhóm Zalo. Học sinh bấm link là thấy bài phải làm, làm xong bấm gửi kết quả lại cho cô. Đang chọn bài của <b>' + esc(l.shortName) + '</b>, đổi lớp ở thanh trên cùng.</p>' +
+      '<div class="nvc-pick" id="nvcAu">' + l.unitsDetailed.map((u, i) => '<label><input type="checkbox" value="' + i + '"' + (i === state.selectedUnitIndex ? ' checked' : '') + '> ' + esc(u.title) + '</label>').join('') + '</div>' +
+      '<div class="nvc-hwf"><label class="nvc-hwn">Hạn nộp <input type="date" id="nvcAd" class="nvc-sel" min="' + today() + '" value="' + iso(d) + '"></label><label class="nvc-hwn" style="flex:1 1 240px">Lời dặn (không bắt buộc) <input id="nvcAn" class="nvc-sel" maxlength="200" placeholder="ví dụ: Ôn trước buổi học thứ Năm nhé"></label></div>' +
+      '<button type="button" class="nvc-btn" style="margin-top:12px" onclick="NVC.assign()">Tạo và gửi link giao bài</button><div id="nvcAo"></div>' +
+      '<p class="nvc-muted" style="margin-top:12px">Kết quả do học sinh tự gửi từ máy của mình, nên dùng để theo dõi việc luyện tập, không dùng thay điểm kiểm tra.</p>';
+  }
+  function assign() {
+    const l = getCurrentLevel(), us = [...document.querySelectorAll('#nvcAu input:checked')].map(x => +x.value), due = document.getElementById('nvcAd').value, note = document.getElementById('nvcAn').value.trim();
+    if (!us.length) { showToast('Cô chọn ít nhất một bài nhé.', '📬'); return; } if (us.length > 10) { showToast('Mỗi lần giao tối đa 10 bài.', '📬'); return; }
+    if (due && due < today()) { showToast('Hạn nộp đã qua, cô chọn ngày khác nhé.', '📬'); return; }
+    const url = location.origin + location.pathname + '#giao=' + l.id + ':' + us.map(i => i + 1).join('.') + (due ? '&han=' + due : '') + (note ? '&dan=' + encodeURIComponent(note) : '');
+    const text = 'Bài tập tiếng Anh ' + l.shortName + (due ? ', hạn ' + dLabel(due) : '') + ':\n' + us.map(i => '- ' + l.unitsDetailed[i].title).join('\n') + (note ? '\n' + note : '') + '\nCác em bấm vào link để làm bài: ' + url;
+    document.getElementById('nvcAo').innerHTML = '<p class="nvc-muted" style="margin:12px 0 4px">Tin nhắn gửi học sinh:</p><textarea class="nvc-ta" style="min-height:130px" readonly onfocus="this.select()">' + esc(text) + '</textarea>';
+    sendText(text, 'Đã sao chép tin nhắn. Dán vào nhóm Zalo nhé.', () => {});
+  }
+
   // ---- THI THỬ
   let ex = null; const semName = x => x === 'HK1' ? 'Học kỳ 1' : x === 'HK2' ? 'Học kỳ 2' : x;
-  function stopExam() { if (ex && ex.iv) { clearInterval(ex.iv); ex.iv = null; } if (ex && !ex.over) ex = null; }
+  const examOn = () => !!(ex && !ex.over); // bài thi vẫn tính giờ khi đóng bảng, mở lại là làm tiếp
   function tExam() {
     if (ex && ex.over) return examResult(); if (ex) return examQ();
     const l = getCurrentLevel(), sems = [...new Set(l.unitsDetailed.map(u => u.semester))], h = LS.get('nvc_exams', []).filter(e => e.lv === l.id).slice(-5).reverse();
@@ -509,7 +602,7 @@
     if (!ex || ex.over) return; clearInterval(ex.iv); ex.iv = null; ex.over = true; ex.right = 0;
     ex.qs.forEach((q, i) => { const ok = ex.a[i] === q.ans; if (ok) ex.right++; if (ex.a[i] === null) return; stats.quiz(ok); const v = ex.l.unitsDetailed[q.ui].vocab.find(x => x.word === q.word); if (v) srs.grade(ex.l.id, q.ui, v, ok ? 'good' : 'again', true); });
     ex.score = Math.round(ex.right / ex.qs.length * 100) / 10; const h = LS.get('nvc_exams', []); h.push({ date: today(), lv: ex.l.id, sem: ex.sem, score: ex.score }); LS.set('nvc_exams', h.slice(-60));
-    streak.touch(); if (ex.score >= 8) badges.award('exam8'); playTone('success'); if (curTab === 'exam' && bd()) examResult();
+    streak.touch(); if (ex.score >= 8) badges.award('exam8'); playTone('success'); const ov = document.getElementById('nvcOv'); if (ov && ov.style.display !== 'none') { if (curTab === 'exam') examResult(); } else showToast('Hết giờ thi thử: ' + ex.score + '/10. Mở tab Thi thử để xem lại.', '⏱️');
   }
   function examResult() {
     const bad = ex.qs.map((q, i) => ({ q, a: ex.a[i] })).filter(x => x.a !== x.q.ans);
@@ -518,7 +611,7 @@
   }
 
   function tReview() {
-    const due = srs.due(); if (!rv || rv.done) rv = { list: due.slice(0, 20), i: 0, show: false, done: false, ok: 0, n: 0 };
+    const due = srs.due(); if (!rv || rv.done || !rv.list.length) rv = { list: due.slice(0, 20), i: 0, show: false, done: false, ok: 0, n: 0 };
     if (!rv.list.length) { const nw = srs.fresh(state.currentLevelId, state.selectedUnitIndex).length, u = getCurrentUnit(getCurrentLevel());
       bd().innerHTML = '<div class="nvc-card"><div class="nvc-em">' + (nw ? '🌱' : '🎉') + '</div><div class="nvc-big">' + (nw ? 'Học ' + nw + ' từ mới của bài này' : 'Hôm nay đã ôn xong!') + '</div><p class="nvc-muted">' + esc(getCurrentLevel().shortName) + ' • ' + esc(u.title) + '</p>' + (nw ? '<button class="nvc-btn" onclick="NVC.learnNew()">Bắt đầu</button>' : '<button class="nvc-btn" onclick="NVC.nextUnit()">Sang bài tiếp theo</button>') + '<p class="nvc-muted" style="margin-top:12px">Từ đã học tự quay lại sau 1, 3, 7, 14 và 30 ngày. Từ làm sai quay lại ngay.</p><label class="nvc-muted"><input type="checkbox" ' + (LS.get('nvc_slow', getCurrentLevel().stageGroup === 'primary') ? 'checked' : '') + ' onchange="NVC.slow(this.checked)"> Đọc chậm cho bé</label></div>'; return; }
     if (rv.i >= rv.list.length) { rv.done = true; streak.touch(); bd().innerHTML = '<div class="nvc-card"><div class="nvc-em">⭐</div><div class="nvc-big">Xong ' + rv.n + ' thẻ!</div><p>Nhớ ngay ' + rv.ok + '/' + rv.n + ' thẻ. Hẹn gặp lại ngày mai nhé.</p><button class="nvc-btn" onclick="NVC.open(\'review\')">Tiếp tục</button></div>'; renderChip(); return; }
@@ -597,7 +690,7 @@
   // ---------------------------------------------------------------- 8. PUBLIC API
   window.NVC = { _ok: i => P.cur.opts[i] && P.cur.opts[i].ok,
     srs, streak, stats, badges, open: openPanel, close: closePanel,
-    resetQuiz() { const qk = state.currentLevelId + '_' + state.selectedUnitIndex; quizTry[qk] = (quizTry[qk] || 0) + 1; delete quizCache[qk]; const k = getUnitKey() + '_q'; Object.keys(state.quizSelections).forEach(x => { if (x.startsWith(k)) delete state.quizSelections[x]; }); const lvl = getCurrentLevel(); document.getElementById('activityColumn').innerHTML = renderStageActivityColumn(lvl, getCurrentUnit(lvl)); refreshIcons(); },
+    resetQuiz() { clearQuiz(state.currentLevelId, state.selectedUnitIndex); const lvl = getCurrentLevel(); document.getElementById('activityColumn').innerHTML = renderStageActivityColumn(lvl, getCurrentUnit(lvl)); refreshIcons(); renderHw(); },
     pStart(b) { P.branch = b; P.tier = PB[b].start; P.asked = 0; P.used = {}; P.log = []; pRender(); },
     pAnswer(i) { const ok = P.cur.opts[i].ok; playTone(ok ? 'success' : 'tap'); P.log.push({ tier: P.tier, ok }); P.asked++; const n = PB[P.branch].tiers.length; P.tier = ok ? Math.min(n - 1, P.tier + 1) : Math.max(0, P.tier - 1); pRender(); },
     rvShow() { rv.show = true; tReview(); },
@@ -606,6 +699,8 @@
     nextUnit() { closePanel(); stepUnit(1); },
     slow(v) { LS.set('nvc_slow', !!v); },
     say(target, outId) { const o = document.getElementById(outId); if (o) o.textContent = '🎙️ Đang nghe…'; listen(target, res => { const o2 = document.getElementById(outId); if (!o2) return; if (res.error) { o2.textContent = res.error; return; } const good = res.score >= 75; stats.pron(good); streak.touch(); playTone(good ? 'success' : 'tap'); o2.innerHTML = (good ? '✅ ' : '🔁 ') + res.score + '% — máy nghe: "' + esc(res.heard) + '"' + (good ? '' : ' • Nghe mẫu và thử lại nhé!'); }); },
+    assign, hwSend, hwHide(id) { const all = hwAll(), h = all.find(x => x.id === id); if (h) { h.hidden = true; LS.set('nvc_hw', all); renderHw(); } },
+    hwGo(lv, ui) { goTo(lv, ui); this.toQuiz(); },
     examStart, examEnd, examNew() { ex = null; tExam(); }, examPick(i) { ex.a[ex.i] = i; if (ex.i < ex.qs.length - 1) ex.i++; examQ(); }, examGo(d) { ex.i = Math.max(0, Math.min(ex.qs.length - 1, ex.i + d)); examQ(); },
     toQuiz() { if (state.activeWorkspaceTab !== 'learn') switchWorkspaceTab('learn'); const q = document.querySelector('.nvc-quizbar'); if (q) q.parentNode.scrollIntoView({ behavior: 'smooth', block: 'start' }); else openPanel('exam'); },
     share() { const u = getCurrentUnit(getCurrentLevel()), url = lessonUrl(), title = 'Ngân Vương Class: ' + getCurrentLevel().shortName + ' ' + u.title;
@@ -638,9 +733,10 @@
   window.renderActiveWorkspace = function () { if (state.activeWorkspaceTab === 'roadmap') needChart(); const r = _raw.apply(this, arguments); try { remember(); renderChip(); renderToday(); } catch (e) {} return r; };
   function boot() {
     document.head.appendChild(el('style', {}, css));
-    const fab = el('button', { id: 'nvcFab', type: 'button', className: 'nvc-fab' }, '🧰 <span class="t">Góc luyện tập</span> <b>0</b>'); fab.onclick = () => openPanel('review'); document.body.appendChild(fab);
+    const fab = el('button', { id: 'nvcFab', type: 'button', className: 'nvc-fab' }, '🧰 <span class="t">Góc luyện tập</span> <b>0</b>'); fab.onclick = () => openPanel(examOn() ? 'exam' : 'review'); document.body.appendChild(fab);
     renderChip();
     const main = document.querySelector('main'); if (main) main.insertBefore(el('section', { id: 'nvcToday', className: 'nvc-today' }), main.firstChild);
+    if (main) { const hw = el('section', { id: 'nvcHw' }); hw.style.display = 'none'; hw.setAttribute('aria-label', 'Bài cô giao'); main.insertBefore(hw, main.firstChild); }
     const snd = document.getElementById('soundToggleBtn'); snd.setAttribute('aria-label', 'Bật hoặc tắt âm thanh'); document.getElementById('fxToggleBtn').setAttribute('aria-label', 'Bật hoặc tắt hiệu ứng');
     const fd = el('button', { id: 'nvcFind', type: 'button', className: snd.className, title: 'Tìm bài' }, '<i data-lucide="search" class="w-4 h-4"></i>'); fd.setAttribute('aria-label', 'Tìm bài'); fd.onclick = () => openCommandPalette(); snd.parentNode.insertBefore(fd, snd);
     // khi cuộn chỉ giữ lại thanh chọn lớp, phần đầu trang trôi lên
@@ -654,10 +750,10 @@
   }
   boot();
   function start() {
-    ready = true; const h = fromHash(), last = LS.get('nvc_last', null);
+    ready = true; const hw = hwParse(location.hash), h = hw ? { lv: hw.lv, ui: hw.us[0] } : fromHash(), last = LS.get('nvc_last', null); if (hw) hwAccept(hw);
     if (!(h && goTo(h.lv, h.ui)) && last) goTo(last.lv, last.ui);
-    remember(); renderToday(); renderChip(); refreshIcons();
+    remember(); renderToday(); renderHw(); renderChip(); refreshIcons();
   }
   document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); if (document.readyState === 'complete') start();
-  window.addEventListener('hashchange', () => { const h = fromHash(); if (h && (h.lv !== state.currentLevelId || h.ui !== state.selectedUnitIndex)) goTo(h.lv, h.ui); });
+  window.addEventListener('hashchange', () => { const hw = hwParse(location.hash); if (hw) { hwAccept(hw); goTo(hw.lv, hw.us[0]); remember(); renderActiveWorkspace(); renderHw(); return; } const h = fromHash(); if (h && (h.lv !== state.currentLevelId || h.ui !== state.selectedUnitIndex)) goTo(h.lv, h.ui); });
 })();
